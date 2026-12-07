@@ -219,7 +219,7 @@ methodmap SF2NPC_BaseNPC
 	{
 		public get()
 		{
-			SlenderCanRemove(this.Index);
+			return SlenderCanRemove(this.Index);
 		}
 	}
 
@@ -250,7 +250,7 @@ methodmap SF2NPC_BaseNPC
 
 	public float GetDistanceFrom(int entity)
 	{
-		NPCGetDistanceFromEntity(this.Index, entity);
+		return NPCGetDistanceFromEntity(this.Index, entity);
 	}
 
 	public float GetSpeed(int difficulty)
@@ -307,7 +307,7 @@ methodmap SF2NPC_BaseNPC
 	{
 		public get()
 		{
-			NPCGetAddAcceleration(this.Index);
+			return NPCGetAddAcceleration(this.Index);
 		}
 		public set(float amount)
 		{
@@ -530,7 +530,7 @@ methodmap SF2_BasePlayer < CBaseCombatCharacter
 		return TF2_IsPlayerInCondition(this.index, condition);
 	}
 
-	public bool ChangeCondition(TFCond condition, bool remove = false, float duration = TFCondDuration_Infinite, int inflictor = 0)
+	public void ChangeCondition(TFCond condition, bool remove = false, float duration = TFCondDuration_Infinite, int inflictor = 0)
 	{
 		if (remove)
 		{

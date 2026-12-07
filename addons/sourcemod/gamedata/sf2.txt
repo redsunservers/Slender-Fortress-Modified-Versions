@@ -12,8 +12,8 @@
 
 			"CTFWeaponBase::GetCustomDamageType"
 			{
-				"linux" "388"
-				"windows" "382"
+				"linux" "389"
+				"windows" "383"
 			}
 
 			"CBaseEntity::ShouldTransmit"

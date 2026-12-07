@@ -5,7 +5,7 @@
 #include <tf2items>
 #include <tf2attributes>
 #include <dhooks>
-#include <nativevotes>
+#include <redsun_poll>
 #include <collisionhook>
 #include <cbasenpc>
 #include <cbasenpc/util>
@@ -42,7 +42,7 @@ bool steamworks;
 #define TFTeam_Blue 3
 #define TFTeam_Boss 5
 
-#define MAXTF2PLAYERS 36
+#define MAXTF2PLAYERS (MAXPLAYERS + 1)
 
 public Plugin myinfo =
 {
@@ -7033,39 +7033,21 @@ static Action Timer_VoteDifficulty(Handle timer, any data)
 		return Plugin_Stop;
 	}
 
-	if (IsVoteInProgress())
+	if (Poll_IsOngoing())
 	{
 		return Plugin_Continue; // There's another vote in progess. Wait.
 	}
 
-	int clients[MAXTF2PLAYERS] = { -1, ... };
-	int clientsNum;
-	for (int i = 0, size = arrayClients.Length; i < size; i++)
+	RandomizeVoteMenu();
+	if (!StartDifficultyVote())
 	{
-		int client = GetClientOfUserId(arrayClients.Get(i));
-		if (client <= 0)
-		{
-			continue;
-		}
-
-		clients[clientsNum] = client;
-		clientsNum++;
+		return Plugin_Continue; // Map vote running. Wait.
 	}
 
 	delete arrayClients;
 	#if defined DEBUG
 	SendDebugMessageToPlayers(DEBUG_ARRAYLIST, 0, "Array list %b has been deleted for arrayClients in Timer_VoteDifficulty.", arrayClients);
 	#endif
-
-	RandomizeVoteMenu();
-	VoteMenu(g_MenuVoteDifficulty, clients, clientsNum, 15);
-	if (GetMenuItemCount(g_MenuVoteDifficulty) == 1)
-	{
-		for (int i = 0; i < clientsNum; i++)
-		{
-			FakeClientCommand(clients[i], "menuselect 1");
-		}
-	}
 
 	return Plugin_Stop;
 }

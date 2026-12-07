@@ -689,6 +689,8 @@ Handle g_BossPackVoteMapTimer = null;
 Handle g_BossPackVoteTimer = null;
 static bool g_BossPackVoteCompleted;
 static bool g_BossPackVoteStarted;
+static ArrayList g_BossPackVoteNames;
+static ArrayList g_BossPackVotePacks;
 
 void InitializeBossPackVotes()
 {
@@ -708,7 +710,7 @@ void SetupTimeLimitTimerForBossPackVote()
 			int startTime = g_BossPackVoteStartTimeConVar.IntValue * 60;
 			if ((time - startTime) <= 0)
 			{
-				if (!NativeVotes_IsVoteInProgress())
+				if (!Poll_IsOngoing())
 				{
 					InitiateBossPackVote(99);
 				}
@@ -749,7 +751,7 @@ void CheckRoundLimitForBossPackVote(int roundCount)
 	{
 		if (roundCount >= (g_MaxRoundsConVar.IntValue - g_BossPackVoteStartRoundConVar.IntValue))
 		{
-			if (!NativeVotes_IsVoteInProgress())
+			if (!Poll_IsOngoing())
 			{
 				InitiateBossPackVote(99);
 			}
@@ -769,7 +771,7 @@ void InitiateBossPackVote(int initiator)
 	{
 		g_BossPackVoteCompleted = false;
 	}
-	if (g_BossPackVoteStarted || g_BossPackVoteCompleted || NativeVotes_IsVoteInProgress())
+	if (g_BossPackVoteStarted || g_BossPackVoteCompleted || Poll_IsOngoing())
 	{
 
 	}
@@ -788,11 +790,12 @@ void InitiateBossPackVote(int initiator)
 	{
 		return;
 	}
-	Handle voteMenu = NativeVotes_Create(Menu_BossPackVote, NativeVotesType_Custom_Mult);
-	NativeVotes_SetInitiator(voteMenu, initiator);
 	char title[255];
-	FormatEx(title,255,"%t%t","SF2 Prefix","SF2 Boss Pack Vote Menu Title");
-	NativeVotes_SetDetails(voteMenu,title);
+	FormatEx(title, sizeof(title), "%T", "SF2 Boss Pack Vote Menu Title", LANG_SERVER);
+	delete g_BossPackVoteNames;
+	delete g_BossPackVotePacks;
+	g_BossPackVoteNames = new ArrayList(ByteCountToCells(64));
+	g_BossPackVotePacks = new ArrayList(ByteCountToCells(128));
 	StringMap menuDisplayNamesTrie = new StringMap();
 	ArrayList menuOptionsInfo = new ArrayList(128);
 	int voteIndex = 0;
@@ -828,7 +831,6 @@ void InitiateBossPackVote(int initiator)
 	{
 		delete menuDisplayNamesTrie;
 		delete menuOptionsInfo;
-		delete voteMenu;
 		return;
 	}
 
@@ -846,7 +848,7 @@ void InitiateBossPackVote(int initiator)
 
 	int loopLength = 5;
 	bool incrementPack = false;
-	for (int i = 0; i < menuOptionsInfo.Length; i++)
+	for (int i = 0; i < menuOptionsInfo.Length && g_BossPackVoteNames.Length < 5; i++)
 	{
 		if (i <= loopLength)
 		{
@@ -868,7 +870,8 @@ void InitiateBossPackVote(int initiator)
 				menuOptionsInfo.GetString(i, bossPack, sizeof(bossPack));
 			}
 			menuDisplayNamesTrie.GetString(bossPack, bossPackName, sizeof(bossPackName));
-			NativeVotes_AddItem(voteMenu, bossPack, bossPackName);
+			g_BossPackVotePacks.PushString(bossPack);
+			g_BossPackVoteNames.PushString(bossPackName);
 		}
 	}
 
@@ -887,59 +890,38 @@ void InitiateBossPackVote(int initiator)
 		delete g_BossPackVoteTimer;
 	}
 
-	NativeVotes_DisplayToAll(voteMenu, 20);
+	if (!Poll_StartVote(title, g_BossPackVoteNames, Poll_BossPackVote, 20))
+	{
+		g_BossPackVoteStarted = false;
+		g_BossPackVoteTimer = CreateTimer(5.0, Timer_BossPackVoteLoop, _, TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
+		return;
+	}
 
 	Call_StartForward(g_OnBossPackVoteStartFwd);
 	Call_Finish();
 }
 
-static int Menu_BossPackVote(Handle menu, MenuAction action,int param1,int param2)
+static void Poll_BossPackVote(int winner, int totalVotes, any data)
 {
-	switch (action)
+	g_BossPackVoteStarted = false;
+
+	if (winner == -1 || g_BossPackVotePacks == null || winner >= g_BossPackVotePacks.Length)
 	{
-
-		case MenuAction_VoteCancel:
-		{
-			if (param1 == VoteCancel_NoVotes)
-			{
-				NativeVotes_DisplayFail(menu, NativeVotesFail_NotEnoughVotes);
-				char defaultPack[128];
-				g_BossProfilePackDefaultConVar.GetString(defaultPack, sizeof(defaultPack));
-				g_BossProfilePackConVar.SetString(defaultPack);
-			}
-			else
-			{
-				char defaultPack[128];
-				g_BossProfilePackDefaultConVar.GetString(defaultPack, sizeof(defaultPack));
-				g_BossProfilePackConVar.SetString(defaultPack);
-				NativeVotes_DisplayFail(menu, NativeVotesFail_Generic);
-			}
-			g_BossPackVoteStarted = false;
-		}
-		case MenuAction_VoteStart:
-		{
-			g_BossPackVoteStarted = true;
-		}
-		case MenuAction_VoteEnd:
-		{
-			g_BossPackVoteCompleted = true;
-
-			char bossPack[64], bossPackName[64], display[120];
-			NativeVotes_GetItem(menu, param1, bossPack, sizeof(bossPack), bossPackName, sizeof(bossPackName));
-
-			g_BossProfilePackConVar.SetString(bossPack);
-
-			CPrintToChatAll("%t%t", "SF2 Prefix", "SF2 Boss Pack Vote Successful", bossPackName);
-			FormatEx(display,120,"%t","SF2 Boss Pack Vote Successful", bossPackName);
-			NativeVotes_DisplayPass(menu, display);
-		}
-		case MenuAction_End:
-		{
-			g_BossPackVoteStarted = false;
-			delete menu;
-		}
+		char defaultPack[128];
+		g_BossProfilePackDefaultConVar.GetString(defaultPack, sizeof(defaultPack));
+		g_BossProfilePackConVar.SetString(defaultPack);
+		return;
 	}
-	return 0;
+
+	g_BossPackVoteCompleted = true;
+
+	char bossPack[128], bossPackName[64];
+	g_BossPackVotePacks.GetString(winner, bossPack, sizeof(bossPack));
+	g_BossPackVoteNames.GetString(winner, bossPackName, sizeof(bossPackName));
+
+	g_BossProfilePackConVar.SetString(bossPack);
+
+	CPrintToChatAll("%t%t", "SF2 Prefix", "SF2 Boss Pack Vote Successful", bossPackName);
 }
 
 static Action Timer_StartBossPackVote(Handle timer)
@@ -962,7 +944,7 @@ static Action Timer_BossPackVoteLoop(Handle timer)
 		return Plugin_Stop;
 	}
 
-	if (!NativeVotes_IsVoteInProgress())
+	if (!Poll_IsOngoing())
 	{
 		g_BossPackVoteTimer = null;
 		InitiateBossPackVote(99);

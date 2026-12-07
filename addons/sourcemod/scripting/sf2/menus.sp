@@ -478,6 +478,39 @@ static int Menu_Main(Handle menu, MenuAction action,int param1,int param2)
 	return 0;
 }
 
+// Redsun: difficulty vote runs on the redsun_poll vote panel
+bool StartDifficultyVote()
+{
+	int count = GetMenuItemCount(g_MenuVoteDifficulty);
+	if (count == 1)
+	{
+		Menu_VoteDifficulty(g_MenuVoteDifficulty, MenuAction_VoteEnd, 0, 0);
+		return true;
+	}
+
+	char title[256], info[8], display[64];
+	FormatEx(title, sizeof(title), "%T", "SF2 Difficulty Vote Menu Title", LANG_SERVER);
+
+	ArrayList options = new ArrayList(ByteCountToCells(sizeof(display)));
+	for (int i = 0; i < count; i++)
+	{
+		GetMenuItem(g_MenuVoteDifficulty, i, info, sizeof(info), _, display, sizeof(display));
+		options.PushString(display);
+	}
+
+	bool started = Poll_StartVote(title, options, Poll_VoteDifficulty, 15);
+	delete options;
+	return started;
+}
+
+static void Poll_VoteDifficulty(int winner, int totalVotes, any data)
+{
+	if (winner != -1 && g_MenuVoteDifficulty != null)
+	{
+		Menu_VoteDifficulty(g_MenuVoteDifficulty, MenuAction_VoteEnd, winner, 0);
+	}
+}
+
 static int Menu_VoteDifficulty(Handle menu, MenuAction action,int param1,int param2)
 {
 	if (action == MenuAction_VoteEnd && !SF_SpecialRound(SPECIALROUND_MODBOSSES) && !g_RestartSessionConVar.BoolValue)

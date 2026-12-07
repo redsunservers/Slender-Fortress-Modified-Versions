@@ -1254,7 +1254,7 @@ void SpecialRoundStart()
 		}
 		case SPECIALROUND_VOTE:
 		{
-			if (!NativeVotes_IsVoteInProgress())
+			if (!Poll_IsOngoing())
 			{
 				SpecialCreateVote();
 			}
@@ -1342,7 +1342,7 @@ static Action Timer_SpecialRoundVoteLoop(Handle timer)
 	{
 		return Plugin_Stop;
 	}
-	if (NativeVotes_IsVoteInProgress())
+	if (Poll_IsOngoing())
 	{
 		return Plugin_Continue;
 	}
@@ -1375,14 +1375,18 @@ Action Timer_DisplaySpecialRound(Handle timer)
 	return Plugin_Stop;
 }
 
+static ArrayList g_SpecialVoteRounds;
+static ArrayList g_SpecialVoteNames;
+
 static void SpecialCreateVote()
 {
-	Handle voteMenu = NativeVotes_Create(Menu_SpecialVote, NativeVotesType_Custom_Mult);
-	NativeVotes_SetInitiator(voteMenu, NATIVEVOTES_SERVER_INDEX);
-
 	char title[255];
-	FormatEx(title,255,"%t%t","SF2 Prefix","SF2 Special Round Vote Menu Title");
-	NativeVotes_SetDetails(voteMenu,title);
+	FormatEx(title, sizeof(title), "%T", "SF2 Special Round Vote Menu Title", LANG_SERVER);
+
+	delete g_SpecialVoteRounds;
+	delete g_SpecialVoteNames;
+	g_SpecialVoteRounds = new ArrayList();
+	g_SpecialVoteNames = new ArrayList(ByteCountToCells(30));
 
 	ArrayList enabledRounds = SpecialEnabledList().Clone();
 
@@ -1562,72 +1566,38 @@ static void SpecialCreateVote()
 			}
 			itemOutPut[iBit] = item[iBit];
 		}
-		FormatEx(item, sizeof(item), "%d", round);
-		NativeVotes_AddItem(voteMenu, item, itemOutPut);
+		g_SpecialVoteNames.PushString(itemOutPut);
+		g_SpecialVoteRounds.Push(round);
 	}
 
 	delete enabledRounds;
 
-	int total = 0;
-	int[] players = new int[MaxClients];
-
-	for (int i = 1; i <= MaxClients; i++)
+	if (!Poll_StartVote(title, g_SpecialVoteNames, Poll_SpecialVote, 20))
 	{
-		if (!IsClientInGame(i))
-		{
-			continue;
-		}
-
-		if (!g_PlayerEliminated[i])
-		{
-			players[total++] = i;
-		}
+		Poll_SpecialVote(-1, 0, 0);
 	}
-
-	NativeVotes_Display(voteMenu, players, total, 20);
 }
 
-static int Menu_SpecialVote(Handle menu, MenuAction action,int param1,int param2)
+static void Poll_SpecialVote(int winner, int totalVotes, any data)
 {
-	switch (action)
+	if (winner == -1 || g_SpecialVoteRounds == null || winner >= g_SpecialVoteRounds.Length)
 	{
-		case MenuAction_VoteCancel:
-		{
-			if (param1 == VoteCancel_NoVotes)
-			{
-				NativeVotes_DisplayFail(menu, NativeVotesFail_NotEnoughVotes);
-
-				ArrayList enabledRounds = SpecialEnabledList();
-				g_SpecialRoundType = enabledRounds.Get(GetRandomInt(0, enabledRounds.Length-1));
-				g_SpecialRoundOverrideConVar.SetInt(g_SpecialRoundType);
-				SpecialRoundCycleFinish();
-				delete enabledRounds;
-			}
-			else
-			{
-				NativeVotes_DisplayFail(menu, NativeVotesFail_Generic);
-			}
-		}
-		case MenuAction_VoteEnd:
-		{
-			char specialRound[64], specialRoundName[64], display[120];
-			NativeVotes_GetItem(menu, param1, specialRound, sizeof(specialRound), specialRoundName, sizeof(specialRoundName));
-
-			CPrintToChatAll("{royalblue}%t {default}%t", "SF2 Prefix", "SF2 Special Round Vote Successful", specialRoundName);
-			FormatEx(display,120,"%t","SF2 Special Round Vote Successful", specialRoundName);
-
-			g_SpecialRoundType = StringToInt(specialRound);
-			g_SpecialRoundOverrideConVar.SetInt(g_SpecialRoundType);
-			SpecialRoundCycleFinish();
-
-			NativeVotes_DisplayPass(menu, display);
-		}
-		case MenuAction_End:
-		{
-			delete menu;
-		}
+		ArrayList enabledRounds = SpecialEnabledList();
+		g_SpecialRoundType = enabledRounds.Get(GetRandomInt(0, enabledRounds.Length-1));
+		g_SpecialRoundOverrideConVar.SetInt(g_SpecialRoundType);
+		SpecialRoundCycleFinish();
+		delete enabledRounds;
+		return;
 	}
-	return 0;
+
+	char specialRoundName[64];
+	g_SpecialRoundType = g_SpecialVoteRounds.Get(winner);
+	g_SpecialVoteNames.GetString(winner, specialRoundName, sizeof(specialRoundName));
+
+	CPrintToChatAll("{royalblue}%t {default}%t", "SF2 Prefix", "SF2 Special Round Vote Successful", specialRoundName);
+
+	g_SpecialRoundOverrideConVar.SetInt(g_SpecialRoundType);
+	SpecialRoundCycleFinish();
 }
 
 void SpecialRound_RoundEnd()
