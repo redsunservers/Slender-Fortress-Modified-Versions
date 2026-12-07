@@ -12,6 +12,7 @@
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error,int err_max)
 {
 	RegPluginLibrary("sf2");
+	Votes_Initialize();
 
 	g_OnBossAddedFwd = new GlobalForward("SF2_OnBossAdded", ET_Ignore, Param_Cell);
 	g_OnBossSpawnFwd = new GlobalForward("SF2_OnBossSpawn", ET_Ignore, Param_Cell);

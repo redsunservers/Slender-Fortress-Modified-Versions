@@ -1254,7 +1254,7 @@ void SpecialRoundStart()
 		}
 		case SPECIALROUND_VOTE:
 		{
-			if (!Poll_IsOngoing())
+			if (!Votes_IsOngoing())
 			{
 				SpecialCreateVote();
 			}
@@ -1342,7 +1342,7 @@ static Action Timer_SpecialRoundVoteLoop(Handle timer)
 	{
 		return Plugin_Stop;
 	}
-	if (Poll_IsOngoing())
+	if (Votes_IsOngoing())
 	{
 		return Plugin_Continue;
 	}
@@ -1572,13 +1572,13 @@ static void SpecialCreateVote()
 
 	delete enabledRounds;
 
-	if (!Poll_StartVote(title, g_SpecialVoteNames, Poll_SpecialVote, 20))
+	if (!Votes_Start(title, g_SpecialVoteNames, SpecialVoteFinished, 20))
 	{
-		Poll_SpecialVote(-1, 0, 0);
+		SpecialVoteFinished(-1, 0, 0);
 	}
 }
 
-static void Poll_SpecialVote(int winner, int totalVotes, any data)
+static void SpecialVoteFinished(int winner, int totalVotes, any data)
 {
 	if (winner == -1 || g_SpecialVoteRounds == null || winner >= g_SpecialVoteRounds.Length)
 	{

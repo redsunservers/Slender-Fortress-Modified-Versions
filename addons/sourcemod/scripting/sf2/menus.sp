@@ -478,7 +478,6 @@ static int Menu_Main(Handle menu, MenuAction action,int param1,int param2)
 	return 0;
 }
 
-// Redsun: difficulty vote runs on the redsun_poll vote panel
 bool StartDifficultyVote()
 {
 	int count = GetMenuItemCount(g_MenuVoteDifficulty);
@@ -498,12 +497,12 @@ bool StartDifficultyVote()
 		options.PushString(display);
 	}
 
-	bool started = Poll_StartVote(title, options, Poll_VoteDifficulty, 15);
+	bool started = Votes_Start(title, options, VoteDifficultyFinished, 15);
 	delete options;
 	return started;
 }
 
-static void Poll_VoteDifficulty(int winner, int totalVotes, any data)
+static void VoteDifficultyFinished(int winner, int totalVotes, any data)
 {
 	if (winner != -1 && g_MenuVoteDifficulty != null)
 	{

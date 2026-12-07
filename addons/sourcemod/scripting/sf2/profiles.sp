@@ -710,7 +710,7 @@ void SetupTimeLimitTimerForBossPackVote()
 			int startTime = g_BossPackVoteStartTimeConVar.IntValue * 60;
 			if ((time - startTime) <= 0)
 			{
-				if (!Poll_IsOngoing())
+				if (!Votes_IsOngoing())
 				{
 					InitiateBossPackVote(99);
 				}
@@ -751,7 +751,7 @@ void CheckRoundLimitForBossPackVote(int roundCount)
 	{
 		if (roundCount >= (g_MaxRoundsConVar.IntValue - g_BossPackVoteStartRoundConVar.IntValue))
 		{
-			if (!Poll_IsOngoing())
+			if (!Votes_IsOngoing())
 			{
 				InitiateBossPackVote(99);
 			}
@@ -771,7 +771,7 @@ void InitiateBossPackVote(int initiator)
 	{
 		g_BossPackVoteCompleted = false;
 	}
-	if (g_BossPackVoteStarted || g_BossPackVoteCompleted || Poll_IsOngoing())
+	if (g_BossPackVoteStarted || g_BossPackVoteCompleted || Votes_IsOngoing())
 	{
 
 	}
@@ -890,7 +890,7 @@ void InitiateBossPackVote(int initiator)
 		delete g_BossPackVoteTimer;
 	}
 
-	if (!Poll_StartVote(title, g_BossPackVoteNames, Poll_BossPackVote, 20))
+	if (!Votes_Start(title, g_BossPackVoteNames, BossPackVoteFinished, 20))
 	{
 		g_BossPackVoteStarted = false;
 		g_BossPackVoteTimer = CreateTimer(5.0, Timer_BossPackVoteLoop, _, TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
@@ -901,7 +901,7 @@ void InitiateBossPackVote(int initiator)
 	Call_Finish();
 }
 
-static void Poll_BossPackVote(int winner, int totalVotes, any data)
+static void BossPackVoteFinished(int winner, int totalVotes, any data)
 {
 	g_BossPackVoteStarted = false;
 
@@ -944,7 +944,7 @@ static Action Timer_BossPackVoteLoop(Handle timer)
 		return Plugin_Stop;
 	}
 
-	if (!Poll_IsOngoing())
+	if (!Votes_IsOngoing())
 	{
 		g_BossPackVoteTimer = null;
 		InitiateBossPackVote(99);

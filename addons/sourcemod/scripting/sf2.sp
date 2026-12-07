@@ -5,7 +5,6 @@
 #include <tf2items>
 #include <tf2attributes>
 #include <dhooks>
-#include <redsun_poll>
 #include <collisionhook>
 #include <cbasenpc>
 #include <cbasenpc/util>
@@ -867,6 +866,7 @@ int g_FlashlightHaloModel = -1;
 #include "sf2/logging.sp"
 #include "sf2/methodmaps.sp"
 #include "sf2/classconfigs.sp"
+#include "sf2/votes.sp"
 #include "sf2/profiles.sp"
 #include "sf2/effects.sp"
 #include "sf2/playergroups.sp"
@@ -893,6 +893,7 @@ public void OnAllPluginsLoaded()
 
 public void OnPluginEnd()
 {
+	Votes_Reset();
 	StopPlugin();
 }
 
@@ -1384,6 +1385,7 @@ static void StopPlugin()
 
 public void OnMapEnd()
 {
+	Votes_Reset();
 	StopPlugin();
 }
 
@@ -7033,7 +7035,7 @@ static Action Timer_VoteDifficulty(Handle timer, any data)
 		return Plugin_Stop;
 	}
 
-	if (Poll_IsOngoing())
+	if (Votes_IsOngoing())
 	{
 		return Plugin_Continue; // There's another vote in progess. Wait.
 	}

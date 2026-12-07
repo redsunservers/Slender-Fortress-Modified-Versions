@@ -1897,6 +1897,11 @@ native bool SF2_IsRenevantMap();
  */
 native bool SF2_IsSlaughterRunMap();
 
+// Plugin_Handled accepts the vote; Plugin_Stop declines it; Plugin_Continue uses a menu.
+forward Action SF2_OnVoteStart(int voteId, const char[] title, ArrayList options, int duration);
+forward Action SF2_OnVoteCheck();
+native void SF2_CompleteVote(int voteId, int winner, int totalVotes);
+
 public SharedPlugin __pl_sf2 =
 {
 	name = "sf2",
