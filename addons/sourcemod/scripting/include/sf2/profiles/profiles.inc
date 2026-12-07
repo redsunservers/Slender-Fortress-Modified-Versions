@@ -270,6 +270,7 @@ stock void PrecacheMaterial2(const char[] path, bool checkFile)
  *
  * @param particleSystem		Particle name
  */
+#if !defined _redsun_util_included // redsun_util defines this
 stock int PrecacheParticleSystem(const char[] particleSystem)
 {
 	static int particleEffectNames = -1;
@@ -297,6 +298,7 @@ stock int PrecacheParticleSystem(const char[] particleSystem)
 
 	return index;
 }
+#endif
 
 int FindStringIndex2(int tableidx, const char[] str)
 {

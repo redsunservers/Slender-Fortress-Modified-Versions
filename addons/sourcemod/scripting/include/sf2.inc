@@ -3,6 +3,8 @@
 #endif
 #define _sf2_included
 
+#include <cbasenpc>
+
 #define PLUGIN_VERSION "1.7.5.10 M"
 #define PLUGIN_VERSION_DISPLAY "1.7.5.10 M"
 
@@ -260,6 +262,7 @@ char g_AttributesList[SF2Attribute_Max][] =
 	"add acceleration on stun"
 };
 
+#if !defined _redsun_util_included // redsun_util defines these
 enum ParticleAttachment
 {
 	PATTACH_ABSORIGIN = 0,			// Create at absorigin, but don't follow
@@ -271,6 +274,7 @@ enum ParticleAttachment
 	PATTACH_ROOTBONE_FOLLOW,		// Create at the root bone of the entity, and update to follow
 	MAX_PATTACH_TYPES,
 };
+#endif
 
 #include <sf2/defines>
 #include <sf2/profiles/profiles>
