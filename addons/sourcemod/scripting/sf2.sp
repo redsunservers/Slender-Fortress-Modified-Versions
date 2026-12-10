@@ -2015,16 +2015,20 @@ static Action Timer_RoundMessages(Handle timer)
 		}
 		case 1:
 		{
-			CPrintToChatAll("%t", "SF2 Ad Message 1");
+			CPrintToChatAll("{dodgerblue}Don't like how your flashlight functions? {lightblue}Use mat_supportflashlight!");
 		}
 		case 2:
+		{
+			CPrintToChatAll("%t", "SF2 Ad Message 1");
+		}
+		case 3:
 		{
 			CPrintToChatAll("%t", "SF2 Ad Message 2");
 		}
 	}
 
 	g_RoundMessagesNum++;
-	if (g_RoundMessagesNum > 2)
+	if (g_RoundMessagesNum > 3)
 	{
 		g_RoundMessagesNum = 0;
 	}
