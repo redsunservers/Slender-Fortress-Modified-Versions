@@ -67,6 +67,11 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error,int err_max)
 	CreateNative("SF2_GetCurrentDifficulty", Native_GetCurrentDifficulty);
 	CreateNative("SF2_GetDifficultyModifier", Native_GetDifficultyModifier);
 	CreateNative("SF2_IsInSpecialRound", Native_IsInSpecialRound);
+	CreateNative("SF2_GetPageCount", Native_GetPageCount);
+	CreateNative("SF2_GetPageMax", Native_GetPageMax);
+	CreateNative("SF2_GetClientPageCount", Native_GetClientPageCount);
+	CreateNative("SF2_GetRoundTime", Native_GetRoundTime);
+	CreateNative("SF2_IsClientPlaying", Native_IsClientPlaying);
 
 	CreateNative("SF2_GetClientGroup", Native_GetClientGroup);
 	CreateNative("SF2_GetClientQueuePoints", Native_GetClientQueuePoints);
@@ -462,6 +467,31 @@ static any Native_GetDifficultyModifier(Handle plugin,int numParams)
 static any Native_IsInSpecialRound(Handle plugin,int numParams)
 {
 	return SF_SpecialRound(GetNativeCell(1));
+}
+
+static any Native_GetPageCount(Handle plugin, int numParams)
+{
+	return g_PageCount;
+}
+
+static any Native_GetPageMax(Handle plugin, int numParams)
+{
+	return g_PageMax;
+}
+
+static any Native_GetClientPageCount(Handle plugin, int numParams)
+{
+	return g_PlayerPageCount[GetNativeCell(1)];
+}
+
+static any Native_GetRoundTime(Handle plugin, int numParams)
+{
+	return g_RoundTimer == null ? -1 : g_RoundTime;
+}
+
+static any Native_IsClientPlaying(Handle plugin, int numParams)
+{
+	return g_PlayerPlaying[GetNativeCell(1)];
 }
 
 static any Native_GetClientGroup(Handle plugin,int numParams)

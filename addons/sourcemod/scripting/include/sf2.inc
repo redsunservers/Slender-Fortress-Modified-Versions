@@ -749,6 +749,16 @@ native int SF2_GetSpecialRoundType();
  */
 native int SF2_IsInSpecialRound(int specialRound);
 
+native int SF2_GetPageCount();
+
+native int SF2_GetPageMax();
+
+native int SF2_GetClientPageCount(int client);
+
+native int SF2_GetRoundTime();
+
+native bool SF2_IsClientPlaying(int client);
+
 /**
  * Returns the current group a player is in.
  *
