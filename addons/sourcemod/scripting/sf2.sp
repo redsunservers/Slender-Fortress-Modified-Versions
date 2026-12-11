@@ -368,6 +368,7 @@ int g_SlenderMaxProxies[MAX_BOSSES][Difficulty_Max];
 bool g_SlenderInBacon[MAX_BOSSES];
 
 int g_NightvisionType = 0;
+bool g_PlayerSupportsProjectedFlashlight[MAXPLAYERS + 1];
 
 //Healthbar
 int g_HealthBar;
@@ -2015,7 +2016,7 @@ static Action Timer_RoundMessages(Handle timer)
 		}
 		case 1:
 		{
-			CPrintToChatAll("{dodgerblue}Don't like how your flashlight functions? {lightblue}Use mat_supportflashlight!");
+			CPrintToChatAll("{dodgerblue}Want a projected flashlight with shadows? {lightblue}Switch flashlight mode in !slsettings.");
 		}
 		case 2:
 		{
@@ -3535,7 +3536,7 @@ public void OnClientCookiesCached(int client)
 	}
 
 	// Load our saved settings.
-	char cookie[64];
+	char cookie[128];
 	GetClientCookie(client, g_Cookie, cookie, sizeof(cookie));
 
 	g_PlayerQueuePoints[client] = 0;
@@ -3553,11 +3554,12 @@ public void OnClientCookiesCached(int client)
 	g_PlayerPreferences[client].PlayerPreference_PvPSpawnProtection = true;
 	g_PlayerPreferences[client].PlayerPreference_ViewBobbing = g_PlayerViewbobEnabledConVar.BoolValue;
 	g_PlayerPreferences[client].PlayerPreference_LegacyHud = g_DefaultLegacyHudConVar.BoolValue;
+	g_PlayerPreferences[client].PlayerPreference_ProjectedFlashlight = false;
 
 	if (cookie[0] != '\0')
 	{
-		char s2[15][32];
-		int count = ExplodeString(cookie, " ; ", s2, 15, 32);
+		char s2[16][32];
+		int count = ExplodeString(cookie, " ; ", s2, 16, 32);
 
 		if (count > 0)
 		{
@@ -3615,6 +3617,10 @@ public void OnClientCookiesCached(int client)
 		{
 			g_PlayerPreferences[client].PlayerPreference_LegacyHud = !!StringToInt(s2[13]);
 		}
+		if (count > 14)
+		{
+			g_PlayerPreferences[client].PlayerPreference_ProjectedFlashlight = !!StringToInt(s2[14]);
+		}
 	}
 }
 
@@ -3648,7 +3654,7 @@ public void OnClientPutInServer(int client)
 	g_PlayerPlayedNewBossRound[client] = true;
 
 	g_PlayerPreferences[client].PlayerPreference_PvPAutoSpawn = false;
-	g_PlayerPreferences[client].PlayerPreference_ProjectedFlashlight = false;
+	g_PlayerSupportsProjectedFlashlight[client] = false;
 
 	g_PlayerPageCount[client] = 0;
 	g_PlayerDesiredFOV[client] = 90;
@@ -3760,14 +3766,7 @@ static void OnClientGetProjectedFlashlightSetting(QueryCookie cookie, int client
 		return;
 	}
 
-	if (StringToInt(cvarValue))
-	{
-		char auth[64];
-		GetClientAuthId(client, AuthId_Engine, auth, sizeof(auth));
-
-		g_PlayerPreferences[client].PlayerPreference_ProjectedFlashlight = true;
-		LogSF2Message("Player %N (%s) has mat_supportflashlight enabled, projected flashlight will be used", client, auth);
-	}
+	g_PlayerSupportsProjectedFlashlight[client] = StringToInt(cvarValue) != 0;
 }
 
 static void OnClientGetDesiredFOV(QueryCookie cookie, int client, ConVarQueryResult result, const char[] cvarName, const char[] cvarValue)

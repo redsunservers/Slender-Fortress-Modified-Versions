@@ -151,6 +151,7 @@ void SetupMenus()
 	AddMenuItem(g_MenuSettings, "0", buffer);
 	FormatEx(buffer, sizeof(buffer), "%t", "SF2 Settings Proxy Ask Menu Title");
 	AddMenuItem(g_MenuSettings, "0", buffer);
+	AddMenuItem(g_MenuSettings, "0", "Flashlight Mode");
 	SetMenuExitBackButton(g_MenuSettings, true);
 
 	g_MenuSettingsFlashlightTemp1 = CreateMenu(Menu_Settings_Flashlighttemp1);
@@ -1063,6 +1064,17 @@ static int Menu_Settings(Handle menu, MenuAction action,int param1,int param2)
 				SendPanelToClient(panel, param1, Panel_SettingsProxyAskMenu, 30);
 				delete panel;
 			}
+			case 11:
+			{
+				Handle panel = CreatePanel();
+				SetPanelTitle(panel, "Flashlight Mode\n \n");
+
+				DrawPanelItem(panel, "Normal (recommended)");
+				DrawPanelItem(panel, "Projected (needs mat_supportflashlight 1)");
+
+				SendPanelToClient(panel, param1, Panel_SettingsFlashlightMode, 30);
+				delete panel;
+			}
 		}
 	}
 	else if (action == MenuAction_Cancel)
@@ -1331,6 +1343,41 @@ static int Panel_SettingsGhostModeToggleState(Handle menu, MenuAction action,int
 				ClientSaveCookies(param1);
 				CPrintToChat(param1, "%T", "SF2 Toggle Ghost On Death", param1);
 			}
+		}
+
+		DisplayMenu(g_MenuSettings, param1, 30);
+	}
+	return 0;
+}
+
+int Panel_SettingsFlashlightMode(Handle menu, MenuAction action,int param1,int param2)
+{
+	if (action == MenuAction_Select && (param2 == 1 || param2 == 2))
+	{
+		bool projected = param2 == 2;
+		if (IsClientUsingFlashlight(param1))
+		{
+			ClientTurnOffFlashlight(param1);
+			ClientStartRechargingFlashlightBattery(param1);
+			ClientDeactivateUltravision(param1);
+			ClientActivateUltravision(param1);
+		}
+
+		g_PlayerPreferences[param1].PlayerPreference_ProjectedFlashlight = projected;
+		ClientSaveCookies(param1);
+
+		if (!projected)
+		{
+			CPrintToChat(param1, "%T", "SF2 Normal Flashlight", param1);
+		}
+		else if (g_PlayerSupportsProjectedFlashlight[param1])
+		{
+			EmitSoundToClient(param1, SF2_PROJECTED_FLASHLIGHT_CONFIRM_SOUND);
+			CPrintToChat(param1, "%T", "SF2 Projected Flashlight", param1);
+		}
+		else
+		{
+			CPrintToChat(param1, "{dodgerblue}Projected flashlight saved, but your game has {lightblue}mat_supportflashlight 0{dodgerblue}. Set it to 1 and restart TF2; until then you'll use Normal.");
 		}
 
 		DisplayMenu(g_MenuSettings, param1, 30);

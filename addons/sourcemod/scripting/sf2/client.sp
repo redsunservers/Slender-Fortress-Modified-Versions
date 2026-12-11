@@ -3804,7 +3804,7 @@ void ClientSaveCookies(int client)
 
 	// Save and reset our queue points.
 	char s[512];
-	FormatEx(s, sizeof(s), "%d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d", g_PlayerQueuePoints[client],
+	FormatEx(s, sizeof(s), "%d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d ; %d", g_PlayerQueuePoints[client],
 		g_PlayerPreferences[client].PlayerPreference_PvPAutoSpawn,
 		g_PlayerPreferences[client].PlayerPreference_ShowHints,
 		g_PlayerPreferences[client].PlayerPreference_MuteMode,
@@ -3817,7 +3817,8 @@ void ClientSaveCookies(int client)
 		g_PlayerPreferences[client].PlayerPreference_GhostModeToggleState,
 		g_PlayerPreferences[client].PlayerPreference_GroupOutline,
 		g_PlayerPreferences[client].PlayerPreference_GhostModeTeleportState,
-		g_PlayerPreferences[client].PlayerPreference_LegacyHud);
+		g_PlayerPreferences[client].PlayerPreference_LegacyHud,
+		g_PlayerPreferences[client].PlayerPreference_ProjectedFlashlight);
 
 	SetClientCookie(client, g_Cookie, s);
 }

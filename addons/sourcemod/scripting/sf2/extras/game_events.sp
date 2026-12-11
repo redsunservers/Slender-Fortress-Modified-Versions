@@ -324,7 +324,7 @@ Action Event_PlayerTeam(Handle event, const char[] name, bool dB)
 				AFK_SetAFK(client);
 				g_PlayerChoseTeam[client] = true;
 
-				if (g_PlayerPreferences[client].PlayerPreference_ProjectedFlashlight)
+				if (IsClientUsingProjectedFlashlight(client))
 				{
 					EmitSoundToClient(client, SF2_PROJECTED_FLASHLIGHT_CONFIRM_SOUND);
 					CPrintToChat(client, "%T", "SF2 Projected Flashlight", client);

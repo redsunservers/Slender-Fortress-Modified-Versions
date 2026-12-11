@@ -84,6 +84,11 @@ static Action Timer_RechargeFlashlight(Handle timer, any userid)
 	return Plugin_Continue;
 }
 
+bool IsClientUsingProjectedFlashlight(int client)
+{
+	return g_PlayerPreferences[client].PlayerPreference_ProjectedFlashlight && g_PlayerSupportsProjectedFlashlight[client];
+}
+
 bool IsClientUsingFlashlight(int client)
 {
 	return g_PlayerHasFlashlight[client];
@@ -241,7 +246,7 @@ static Action Hook_FlashlightSetTransmit(int ent,int other)
 	}
 
 	// We've already checked for flashlight ownership in the last statement. So we can do just this.
-	if (g_PlayerPreferences[other].PlayerPreference_ProjectedFlashlight)
+	if (IsClientUsingProjectedFlashlight(other))
 	{
 		return Plugin_Handled;
 	}
@@ -319,7 +324,7 @@ void ClientTurnOnFlashlight(int client)
 	TFClassType class = TF2_GetPlayerClass(client);
 	int classToInt = view_as<int>(class);
 
-	if (g_PlayerPreferences[client].PlayerPreference_ProjectedFlashlight)
+	if (IsClientUsingProjectedFlashlight(client))
 	{
 		// If the player is using the projected flashlight, just set effect flags.
 		int effects = GetEntProp(client, Prop_Send, "m_fEffects");
@@ -671,13 +676,10 @@ void ClientTurnOffFlashlight(int client)
 
 	if (IsClientInGame(client))
 	{
-		if (g_PlayerPreferences[client].PlayerPreference_ProjectedFlashlight)
+		int effects = GetEntProp(client, Prop_Send, "m_fEffects");
+		if (effects & (1 << 2))
 		{
-			int effects = GetEntProp(client, Prop_Send, "m_fEffects");
-			if (effects & (1 << 2))
-			{
-				SetEntProp(client, Prop_Send, "m_fEffects", effects &= ~(1 << 2));
-			}
+			SetEntProp(client, Prop_Send, "m_fEffects", effects &= ~(1 << 2));
 		}
 	}
 
