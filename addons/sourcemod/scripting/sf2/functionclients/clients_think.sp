@@ -1471,6 +1471,9 @@ Action Timer_ClientCheckCamp(Handle timer, any userid)
 	return Plugin_Continue;
 }
 
+
+#define SF2_PLAYER_HUD_HEALTH_SYMBOL "♥"
+#define SF2_PLAYER_HUD_HEALTH_SYMBOL_OLD "+"
 #define SF2_PLAYER_HUD_BLINK_SYMBOL_ON "O"
 #define SF2_PLAYER_HUD_BLINK_SYMBOL_OFF "Ɵ"
 #define SF2_PLAYER_HUD_BLINK_SYMBOL_OLD "B"
@@ -1531,6 +1534,26 @@ Action Timer_ClientAverageUpdate(Handle timer)
 
 				int maxBars = 12;
 				int bars;
+				float healthRatio = float(GetEntProp(i, Prop_Send, "m_iHealth")) / float(SDKCall(g_SDKGetMaxHealth, i));
+				int healthBars = RoundToCeil(float(maxBars) * healthRatio);
+				if (healthBars > maxBars)
+				{
+					healthBars = maxBars;
+				}
+
+				FormatEx(buffer, sizeof(buffer), "%s  ", (!g_PlayerPreferences[i].PlayerPreference_LegacyHud ? SF2_PLAYER_HUD_HEALTH_SYMBOL : SF2_PLAYER_HUD_HEALTH_SYMBOL_OLD));
+				for (int i2 = 0; i2 < maxBars; i2++)
+				{
+					if (i2 < healthBars)
+					{
+						StrCat(buffer, sizeof(buffer), (!g_PlayerPreferences[i].PlayerPreference_LegacyHud ? SF2_PLAYER_HUD_BAR_SYMBOL : SF2_PLAYER_HUD_BAR_SYMBOL_OLD));
+					}
+					else
+					{
+						StrCat(buffer, sizeof(buffer), (!g_PlayerPreferences[i].PlayerPreference_LegacyHud ? SF2_PLAYER_HUD_BAR_MISSING_SYMBOL : SF2_PLAYER_HUD_BAR_MISSING_SYMBOL_OLD));
+					}
+				}
+				StrCat(buffer, sizeof(buffer), "\n");
 				if (!SF_IsRaidMap() && !SF_IsBoxingMap())
 				{
 					bars = RoundToCeil(float(maxBars) * ClientGetBlinkMeter(i));
@@ -1539,21 +1562,8 @@ Action Timer_ClientAverageUpdate(Handle timer)
 						bars = maxBars;
 					}
 
-					if (!g_PlayerPreferences[i].PlayerPreference_LegacyHud)
-					{
-						if (bars != 0)
-						{
-							FormatEx(buffer, sizeof(buffer), "%s  ", SF2_PLAYER_HUD_BLINK_SYMBOL_ON);
-						}
-						else
-						{
-							FormatEx(buffer, sizeof(buffer), "%s  ", SF2_PLAYER_HUD_BLINK_SYMBOL_OFF);
-						}
-					}
-					else
-					{
-						FormatEx(buffer, sizeof(buffer), "%s  ", SF2_PLAYER_HUD_BLINK_SYMBOL_OLD);
-					}
+					StrCat(buffer, sizeof(buffer), (!g_PlayerPreferences[i].PlayerPreference_LegacyHud ? (bars != 0 ? SF2_PLAYER_HUD_BLINK_SYMBOL_ON : SF2_PLAYER_HUD_BLINK_SYMBOL_OFF) : SF2_PLAYER_HUD_BLINK_SYMBOL_OLD));
+					StrCat(buffer, sizeof(buffer), "  ");
 
 					if (IsInfiniteBlinkEnabled())
 					{
@@ -1634,8 +1644,6 @@ Action Timer_ClientAverageUpdate(Handle timer)
 						}
 					}
 				}
-
-				float healthRatio = float(GetEntProp(i, Prop_Send, "m_iHealth")) / float(SDKCall(g_SDKGetMaxHealth, i));
 
 				int color[3];
 				for (int i2 = 0; i2 < 3; i2++)
