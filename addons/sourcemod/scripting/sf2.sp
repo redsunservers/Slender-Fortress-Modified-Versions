@@ -3155,6 +3155,7 @@ void CollectPage(int page, int activator)
 		}
 	}
 
+	int roundTimeBeforeBonus = g_RoundTime;
 	SetPageCount(g_PageCount + 1);
 	g_PlayerPageCount[activator] += 1;
 	// Play page collect sound
@@ -3203,6 +3204,7 @@ void CollectPage(int page, int activator)
 	Call_StartForward(g_OnClientCollectPageFwd);
 	Call_PushCell(page);
 	Call_PushCell(activator);
+	Call_PushCell(roundTimeBeforeBonus);
 	Call_Finish();
 
 	// Gives points. Credit to the makers of VSH/FF2.

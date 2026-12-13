@@ -481,7 +481,7 @@ forward void SF2_OnRoundStateChange(SF2RoundState oldState, SF2RoundState newSta
  * @param pageEnt	The entity index of the page.
  * @param client	Client index.
  */
-forward void SF2_OnClientCollectPage(int pageEnt, int client);
+forward void SF2_OnClientCollectPage(int pageEnt, int client, int roundTimeBeforeBonus);
 
 /**
  * Called when a player blinks.
