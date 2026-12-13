@@ -498,13 +498,6 @@ void ReloadBossProfiles()
 
 			g_BossProfilePackConVar.GetString(mapBossPack, sizeof(mapBossPack));
 
-			char currentMap[PLATFORM_MAX_PATH];
-			GetCurrentMap(currentMap, sizeof(currentMap));
-			if (mapBossPack[0] == '\0' && StrEqual(currentMap, "slender_containmentbreach_v3", false))
-			{
-				strcopy(mapBossPack, sizeof(mapBossPack), "scp_pack");
-			}
-
 			bool voteBossPackLoaded = false;
 
 			do
