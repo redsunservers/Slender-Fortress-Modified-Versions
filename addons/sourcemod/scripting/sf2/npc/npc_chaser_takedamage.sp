@@ -342,6 +342,29 @@ Action Hook_SlenderOnTakeDamage(int victim, int &attacker, int &inflictor, float
 	{
 		damage = 0.0;
 	}
+	if (damage > 0.0 && IsValidClient(attacker) && IsClassConfigsValid() && !g_PlayerProxy[attacker])
+	{
+		int attackerClass = view_as<int>(TF2_GetPlayerClass(attacker));
+		int meleeWeapon = GetPlayerWeaponSlot(attacker, TFWeaponSlot_Melee);
+		bool meleeHit = IsValidEntity(meleeWeapon) && meleeWeapon == GetEntPropEnt(attacker, Prop_Send, "m_hActiveWeapon");
+
+		if (meleeHit)
+		{
+			if (g_ClassMeleeHitsToStun[attackerClass] > 0 && NPCChaserIsStunEnabled(bossIndex) && NPCChaserGetStunInitialHealth(bossIndex) > 0.0)
+			{
+				float hitDamage = NPCChaserGetStunInitialHealth(bossIndex) / float(g_ClassMeleeHitsToStun[attackerClass]);
+				if (hitDamage > damage)
+				{
+					damage = hitDamage;
+				}
+			}
+
+			if (g_ClassMeleeSpeedBoostDuration[attackerClass] > 0.0)
+			{
+				TF2_AddCondition(attacker, TFCond_SpeedBuffAlly, g_ClassMeleeSpeedBoostDuration[attackerClass], attacker);
+			}
+		}
+	}
 
 	ArrayList resistances = GetChaserProfileDamageResistances(profile);
 	if (resistances != null)

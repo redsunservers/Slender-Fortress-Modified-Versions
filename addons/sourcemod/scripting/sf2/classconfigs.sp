@@ -43,6 +43,11 @@ bool g_ClassBlockedOnThanatophobia[MAX_CLASSES + 1];
 
 bool g_ClassInvulnerableToTraps[MAX_CLASSES + 1];
 
+int g_ClassMaxHealth[MAX_CLASSES + 1];
+
+int g_ClassMeleeHitsToStun[MAX_CLASSES + 1];
+float g_ClassMeleeSpeedBoostDuration[MAX_CLASSES + 1];
+
 void ReloadClassConfigs()
 {
 	if (g_ClassStatsConfig != null)
@@ -243,6 +248,7 @@ static void PrecacheClassProfiles()
 		g_ClassSprintDurationMultipler[i] = GetClassStatFloat(className, "sprint_multiplier", 1.0);
 		g_ClassScareSprintDurationMultipler[i] = GetClassStatFloat(className, "scare_sprint_multiplier", 1.0);
 		g_ClassSprintPointLossJumping[i] = GetClassStatNum(className, "sprint_loss_while_jumping", 7);
+		g_ClassMaxHealth[i] = GetClassStatNum(className, "max_health", 0);
 
 		g_ClassProxyDamageVulnerability[i] = GetClassStatFloat(className, "proxy_damage_vulnerability");
 		g_ClassCanPickUpHealth[i] = !!GetClassStatNum(className, "can_pickup_health", 1);
@@ -274,5 +280,198 @@ static void PrecacheClassProfiles()
 		g_ClassBlockedOnThanatophobia[i] = !!GetClassStatNum(className, "blocked_on_thanatophobia");
 
 		g_ClassInvulnerableToTraps[i] = !!GetClassStatNum(className, "immune_to_traps");
+
+		g_ClassMeleeHitsToStun[i] = GetClassStatNum(className, "melee_hits_to_stun", 0);
+		g_ClassMeleeSpeedBoostDuration[i] = GetClassStatFloat(className, "melee_speed_boost_duration", 0.0);
+	}
+}
+
+static int GetClassVanillaHealth(TFClassType class)
+{
+	switch (class)
+	{
+		case TFClass_Scout, TFClass_Sniper, TFClass_Engineer, TFClass_Spy: return 125;
+		case TFClass_Soldier: return 200;
+		case TFClass_Pyro, TFClass_DemoMan: return 175;
+		case TFClass_Heavy: return 300;
+		case TFClass_Medic: return 150;
+	}
+	return 125;
+}
+
+void ApplyClassMaxHealth(int client)
+{
+	if (!IsClassConfigsValid())
+	{
+		return;
+	}
+
+	TFClassType class = TF2_GetPlayerClass(client);
+	int target = g_ClassMaxHealth[view_as<int>(class)];
+
+	TF2Attrib_RemoveByDefIndex(client, 26);
+
+	if (target <= 0)
+	{
+		return;
+	}
+
+	int bonus = target - GetClassVanillaHealth(class);
+	if (bonus != 0)
+	{
+		TF2Attrib_SetByDefIndex(client, 26, float(bonus));
+	}
+	SetEntityHealth(client, target);
+}
+
+static void PrintClassStat(int client, const char[] name, float value, float baseline, bool higherIsBetter)
+{
+	if (baseline == 0.0 || FloatAbs(value - baseline) < 0.001)
+	{
+		return;
+	}
+
+	int percent = RoundToNearest((value / baseline - 1.0) * 100.0);
+	bool good = (value > baseline) == higherIsBetter;
+	CPrintToChat(client, "%s%s %s: %s%d%%", good ? "{green}" : "{red}", good ? "[+]" : "[-]", name, percent > 0 ? "+" : "", percent);
+}
+
+static void PrintClassFlag(int client, const char[] name, bool good)
+{
+	CPrintToChat(client, "%s%s %s", good ? "{green}" : "{red}", good ? "[+]" : "[-]", name);
+}
+
+static void PrintClassSpeed(int client, int classIndex)
+{
+	float speed = g_ClassRunSpeed[classIndex];
+	float total = 0.0, highest = 0.0, lowest = 99999.0;
+	int count = 0;
+
+	for (int c = 1; c <= 9; c++)
+	{
+		float other = g_ClassRunSpeed[c];
+		if (other <= 0.0)
+		{
+			continue;
+		}
+		total += other;
+		count++;
+		if (other > highest)
+		{
+			highest = other;
+		}
+		if (other < lowest)
+		{
+			lowest = other;
+		}
+	}
+
+	if (count == 0 || speed <= 0.0)
+	{
+		return;
+	}
+
+	float average = total / float(count);
+	int percent = RoundToNearest((speed / average - 1.0) * 100.0);
+	char tag[32];
+	if (count > 1 && speed >= highest)
+	{
+		strcopy(tag, sizeof(tag), " - fastest class!");
+	}
+	else if (count > 1 && speed <= lowest)
+	{
+		strcopy(tag, sizeof(tag), " - slowest class!");
+	}
+
+	if (percent == 0 && tag[0] == '\0')
+	{
+		return;
+	}
+
+	bool good = speed >= average;
+	CPrintToChat(client, "%s%s Sprint speed: %d (%s%d%% vs average)%s", good ? "{green}" : "{red}", good ? "[+]" : "[-]", RoundToNearest(speed), percent > 0 ? "+" : "", percent, tag);
+}
+
+void PrintClassPerks(int client, TFClassType class)
+{
+	if (!IsClassConfigsValid() || class == TFClass_Unknown)
+	{
+		return;
+	}
+
+	int i = view_as<int>(class);
+	char className[32];
+	switch (class)
+	{
+		case TFClass_Scout: strcopy(className, sizeof(className), "Scout");
+		case TFClass_Soldier: strcopy(className, sizeof(className), "Soldier");
+		case TFClass_Pyro: strcopy(className, sizeof(className), "Pyro");
+		case TFClass_DemoMan: strcopy(className, sizeof(className), "Demoman");
+		case TFClass_Heavy: strcopy(className, sizeof(className), "Heavy");
+		case TFClass_Engineer: strcopy(className, sizeof(className), "Engineer");
+		case TFClass_Medic: strcopy(className, sizeof(className), "Medic");
+		case TFClass_Sniper: strcopy(className, sizeof(className), "Sniper");
+		case TFClass_Spy: strcopy(className, sizeof(className), "Spy");
+	}
+
+	CPrintToChat(client, "{royalblue}%t {default}Perks and drawbacks of the {valve}%s{default}:", "SF2 Prefix", className);
+
+	PrintClassSpeed(client, i);
+	PrintClassStat(client, "Sprint duration", g_ClassSprintDurationMultipler[i], 1.0, true);
+	PrintClassStat(client, "Danger sprint duration", g_ClassScareSprintDurationMultipler[i], 1.0, true);
+	PrintClassStat(client, "Danger speed boost", g_ClassDangerSpeedMultipler[i], 1.34, true);
+	if (g_ClassSprintPointLossJumping[i] != 7)
+	{
+		PrintClassStat(client, "Sprint lost while jumping", float(g_ClassSprintPointLossJumping[i]), 7.0, false);
+	}
+
+	PrintClassStat(client, "Blink meter length", g_ClassBlinkRateMultiplier[i], 1.0, true);
+	PrintClassStat(client, "Static build-up", g_ClassResistanceStaticIncrease[i] == 0.0 ? 1.0 : 1.0 / g_ClassResistanceStaticIncrease[i], 1.0, false);
+	PrintClassStat(client, "Static fade time", g_ClassResistanceStaticDecrease[i], 1.0, false);
+	PrintClassStat(client, "Flashlight battery life", g_ClassFlashlightDrainRate[i], 1.0, true);
+	PrintClassStat(client, "Flashlight recharge time", g_ClassFlashlightRechargeRate[i], 1.0, false);
+
+	PrintClassStat(client, "Noise made (bosses hear you)", g_ClassBossHearingSensitivity[i] == 0.0 ? 1.0 : 1.0 / g_ClassBossHearingSensitivity[i], 1.0, false);
+	if (g_ClassBossPriorityMultiplier[i] != 0.0)
+	{
+		PrintClassStat(client, "Boss targeting priority", 1.0 + g_ClassBossPriorityMultiplier[i], 1.0, false);
+	}
+
+	if (g_ClassMaxHealth[i] > 0)
+	{
+		PrintClassStat(client, "Max health", float(g_ClassMaxHealth[i]), float(GetClassVanillaHealth(class)), true);
+	}
+	if (g_ClassMeleeHitsToStun[i] > 0)
+	{
+		CPrintToChat(client, "{green}[+] Melee stuns bosses in %d hit%s", g_ClassMeleeHitsToStun[i], g_ClassMeleeHitsToStun[i] == 1 ? "" : "s");
+	}
+	if (g_ClassMeleeSpeedBoostDuration[i] > 0.0)
+	{
+		CPrintToChat(client, "{green}[+] Melee hits on bosses give a %.1fs speed boost", g_ClassMeleeSpeedBoostDuration[i]);
+	}
+
+	PrintClassStat(client, "Flashlight radius", g_ClassFlashlightRadius[i], 1.0, true);
+	PrintClassStat(client, "Flashlight length", g_ClassFlashlightLength[i], 1.0, true);
+	PrintClassStat(client, "Ultravision radius", g_ClassUltravisionRadiusMultiplier[i], 1.0, true);
+
+	if (g_ClassProxyDamageVulnerability[i] > 0.0)
+	{
+		PrintClassStat(client, "Damage taken from proxies", 1.0 + g_ClassProxyDamageVulnerability[i], 1.0, false);
+	}
+	if (!g_ClassCanPickUpHealth[i])
+	{
+		PrintClassFlag(client, "Cannot pick up health kits", false);
+	}
+	else
+	{
+		PrintClassStat(client, "Health kit healing", g_ClassHealthPickupMultiplier[i], 1.0, true);
+	}
+	if (g_ClassInvulnerableToTraps[i])
+	{
+		PrintClassFlag(client, "Immune to traps", true);
+	}
+	if (g_ClassBlockedOnThanatophobia[i])
+	{
+		PrintClassFlag(client, "Cannot be played on Thanatophobia", false);
 	}
 }

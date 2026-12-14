@@ -4119,6 +4119,13 @@ void SetRoundState(SF2RoundState roundState)
 
 				TF2Attrib_SetByDefIndex(i, 10, 7.0);
 			}
+			for (int i = 1; i <= MaxClients; i++)
+			{
+				if (IsClientInGame(i) && !g_PlayerEliminated[i] && GetClientTeam(i) == TFTeam_Red)
+				{
+					PrintClassPerks(i, TF2_GetPlayerClass(i));
+				}
+			}
 		}
 		case SF2RoundState_Active:
 		{

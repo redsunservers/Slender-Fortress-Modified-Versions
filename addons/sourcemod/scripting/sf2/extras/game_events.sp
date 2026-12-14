@@ -691,6 +691,8 @@ Action Event_PlayerSpawn(Handle event, const char[] name, bool dB)
 
 				HandlePlayerIntroState(client);
 
+				ApplyClassMaxHealth(client);
+
 				if (IsFakeClient(client))
 				{
 					CreateTimer(0.1, Timer_SwitchBot, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
@@ -873,12 +875,31 @@ Action Event_PlayerSpawn(Handle event, const char[] name, bool dB)
 	return Plugin_Continue;
 }
 
+Action Timer_PrintClassPerks(Handle timer, any userid)
+{
+	int client = GetClientOfUserId(userid);
+	if (client <= 0 || !IsClientInGame(client) || g_PlayerEliminated[client] || GetClientTeam(client) != TFTeam_Red)
+	{
+		return Plugin_Stop;
+	}
+
+	PrintClassPerks(client, TF2_GetPlayerClass(client));
+	return Plugin_Stop;
+}
+
 void Event_PlayerClass(Event event, const char[] name, bool dontBroadcast)
 {
 	int client = GetClientOfUserId(event.GetInt("userid"));
 	if (client <= 0)
 	{
 		return;
+	}
+
+	TFClassType selectedClass = view_as<TFClassType>(event.GetInt("class"));
+	bool blocked = SF_SpecialRound(SPECIALROUND_THANATOPHOBIA) && IsClassConfigsValid() && g_ClassBlockedOnThanatophobia[view_as<int>(selectedClass)];
+	if (!blocked && IsPlayerAlive(client) && GetClientTeam(client) == TFTeam_Red)
+	{
+		PrintClassPerks(client, selectedClass);
 	}
 
 	int teamNum = GetClientTeam(client);
