@@ -408,6 +408,41 @@ void ClearBossProfiles()
 	g_BossProfileData.Clear();
 }
 
+static bool GetMapVoteBossPack(char[] buffer, int length)
+{
+	if (!LibraryExists("redsun_mapvote") || GetFeatureStatus(FeatureType_Native, "MapVote_GetData") != FeatureStatus_Available)
+	{
+		return false;
+	}
+
+	char data[256];
+	if (!MapVote_GetData(data, sizeof(data)))
+	{
+		return false;
+	}
+
+	char pairs[8][64];
+	int count = ExplodeString(data, "|", pairs, sizeof(pairs), sizeof(pairs[]));
+	for (int i = 0; i < count; i++)
+	{
+		char keyValue[2][64];
+		if (ExplodeString(pairs[i], "=", keyValue, sizeof(keyValue), sizeof(keyValue[])) != 2)
+		{
+			continue;
+		}
+
+		TrimString(keyValue[0]);
+		TrimString(keyValue[1]);
+		if (strcmp(keyValue[0], "bosspack", false) == 0 && keyValue[1][0] != '\0')
+		{
+			strcopy(buffer, length, keyValue[1]);
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void ReloadBossProfiles()
 {
 	if (g_Config != null)
@@ -497,6 +532,31 @@ void ReloadBossProfiles()
 			int endVoteItemCount = 0;
 
 			g_BossProfilePackConVar.GetString(mapBossPack, sizeof(mapBossPack));
+			if (mapBossPack[0] != '\0')
+			{
+				LogMessage("Using boss pack \"%s\" from sf2_boss_profile_pack", mapBossPack);
+			}
+			else if (GetMapVoteBossPack(mapBossPack, sizeof(mapBossPack)))
+			{
+				LogMessage("Using boss pack \"%s\" from mapvote data", mapBossPack);
+			}
+			else
+			{
+				LogMessage("No boss pack set by sf2_boss_profile_pack or mapvote data");
+			}
+
+			bool skipAutoLoad = false;
+			if (mapBossPack[0] != '\0')
+			{
+				g_BossPackConfig.GoBack();
+				skipAutoLoad = g_BossPackConfig.JumpToKey(mapBossPack);
+				if (skipAutoLoad)
+				{
+					LogMessage("Skipping autoload boss packs, only loading \"%s\"", mapBossPack);
+					g_BossPackConfig.GoBack();
+				}
+				g_BossPackConfig.GotoFirstSubKey();
+			}
 
 			bool voteBossPackLoaded = false;
 
@@ -507,7 +567,7 @@ void ReloadBossProfiles()
 
 				bool autoLoad = !!g_BossPackConfig.GetNum("autoload");
 
-				if (autoLoad || (mapBossPack[0] != '\0' && strcmp(mapBossPack, bossPackName) == 0))
+				if ((autoLoad && !skipAutoLoad) || (mapBossPack[0] != '\0' && strcmp(mapBossPack, bossPackName) == 0))
 				{
 					char packConfigFile[PLATFORM_MAX_PATH];
 					g_BossPackConfig.GetString("file", packConfigFile, sizeof(packConfigFile));
@@ -547,6 +607,11 @@ void ReloadBossProfiles()
 			while (g_BossPackConfig.GotoNextKey());
 
 			g_BossPackConfig.GoBack();
+
+			if (!voteBossPackLoaded && mapBossPack[0] != '\0')
+			{
+				LogMessage("Boss pack \"%s\" is not defined in profiles_packs.cfg", mapBossPack);
+			}
 
 			if (!voteBossPackLoaded)
 			{

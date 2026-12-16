@@ -17,6 +17,7 @@
 
 #undef REQUIRE_PLUGIN
 #include <adminmenu>
+#include <redsun_mapvote>
 #tryinclude <store/store-tf2footprints>
 #tryinclude <store>
 #define REQUIRE_PLUGIN
