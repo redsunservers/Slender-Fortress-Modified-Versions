@@ -1411,11 +1411,19 @@ Action Timer_ClientCheckCamp(Handle timer, any userid)
 				continue;
 			}
 
+			bool Statue = NPCGetType(i) == SF2BossType_Statue;
+			bool Chasing = NPCGetType(i) == SF2BossType_Chaser && g_SlenderState[i] == STATE_CHASE && EntRefToEntIndex(g_SlenderTarget[i]) == client;
+
+			if (Statue || Chasing)
+			{
+				continue;
+			}
+
 			float slenderPos[3];
 			SlenderGetAbsOrigin(i, slenderPos);
 
 			float flDist = GetVectorSquareMagnitude(slenderPos, pos);
-			if (flDist < distFromClosestBoss)
+			if (closestBoss == -1 || flDist < distFromClosestBoss)
 			{
 				closestBoss = i;
 				distFromClosestBoss = flDist;
@@ -1423,11 +1431,10 @@ Action Timer_ClientCheckCamp(Handle timer, any userid)
 		}
 		/*if (IsSpaceOccupiedIgnorePlayers(pos, mins, maxs, client))
 			//LogSF2Message("[SF2 AFK TIMER] Client %i (%N) is stuck, no actions taken", client, client);*/
-		if (!SF_IsBoxingMap() && g_CampingEnabledConVar.BoolValue &&
-		IsRoundPlaying() &&
+		if (!SF_IsBoxingMap() && g_CampingEnabledConVar.BoolValue && IsRoundPlaying() &&
 			g_PlayerStaticAmount[client] <= g_CampingNoStrikeSanityConVar.FloatValue &&
-			(closestBoss == -1 || distFromClosestBoss >= g_CampingNoStrikeBossDistanceConVar.FloatValue) &&
-			distFromLastPosition <= SquareFloat(g_CampingMinDistanceConVar.FloatValue))
+			(closestBoss == -1 || g_CampingNoStrikeBossDistanceConVar.FloatValue < 0.0 || distFromClosestBoss > SquareFloat(g_CampingNoStrikeBossDistanceConVar.FloatValue)) &&
+			distFromLastPosition <= SquareFloat(g_CampingMinDistanceConVar.FloatValue) && (NPCGetType(slender) == SF2BossType_Statue))
 		{
 			isCamping = true;
 			//LogSF2Message("[SF2 AFK TIMER] Client %i (%N) is afk, or camping", client, client);
