@@ -10,6 +10,7 @@ enum struct SF2StatueBossProfileData
 
 	float IdleLifeTime[Difficulty_Max];
 	float ModelChangeDistanceMax[Difficulty_Max];
+	bool DisappearUponDamaging[Difficulty_Max];
 
 	SF2BossProfileSoundInfo MoveSounds;
 	SF2BossProfileSoundInfo SingleMoveSounds;
@@ -29,6 +30,8 @@ enum struct SF2StatueBossProfileData
 			this.ModelChangeDistanceMax[difficulty] = difficulty > 0 ? this.ModelChangeDistanceMax[difficulty - 1] : 1024.0;
 
 			this.IdleLifeTime[difficulty] = difficulty > 0 ? this.IdleLifeTime[difficulty - 1] : 3.0;
+
+			this.DisappearUponDamaging[difficulty] = false;
 		}
 	}
 
