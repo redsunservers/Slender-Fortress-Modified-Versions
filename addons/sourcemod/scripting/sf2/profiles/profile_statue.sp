@@ -62,8 +62,8 @@ bool LoadStatueBossProfile(KeyValues kv, const char[] profile, char[] loadFailRe
 	GetProfileDifficultyFloatValues(kv, "chase_duration_add_visible_min", profileData.ChaseDurationAddVisibilityMin, profileData.ChaseDurationAddVisibilityMin);
 	GetProfileDifficultyFloatValues(kv, "chase_duration_add_visible_max", profileData.ChaseDurationAddVisibilityMax, profileData.ChaseDurationAddVisibilityMax);
 	GetProfileDifficultyFloatValues(kv, "model_change_dist_max", profileData.ModelChangeDistanceMax, profileData.ModelChangeDistanceMax);
-
 	GetProfileDifficultyFloatValues(kv, "idle_lifetime", profileData.IdleLifeTime, profileData.IdleLifeTime);
+	GetProfileDifficultyBoolValues(kv, "disappear_upon_damaging",profileData.DisappearUponDamaging, profileData.DisappearUponDamaging);
 
 	if (kv.GotoFirstSubKey())
 	{
@@ -132,6 +132,12 @@ float GetStatueProfileModelChangeDistMax(const char[] profile, int difficulty)
 {
 	g_StatueBossProfileData.GetArray(profile, g_CachedProfileData, sizeof(g_CachedProfileData));
 	return g_CachedProfileData.ModelChangeDistanceMax[difficulty];
+}
+
+bool GetStatueProfileDisappearUponDamaging(const char[] profile, int difficulty)
+{
+	g_StatueBossProfileData.GetArray(profile, g_CachedProfileData, sizeof(g_CachedProfileData));
+	return g_CachedProfileData.DisappearUponDamaging[difficulty];
 }
 
 void GetStatueProfileMoveSounds(const char[] profile, SF2BossProfileSoundInfo params)

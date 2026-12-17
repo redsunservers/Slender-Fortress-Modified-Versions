@@ -594,23 +594,57 @@ Action Timer_SlenderBlinkBossThink(Handle timer, any entref)
 					}
 				}
 
-				if (dist <= SquareFloat(NPCGetInstantKillRadius(bossIndex)))
+				float statueDamage = GetProfileFloat(profile, "statue_hit_damage", 0.0);
+				float hitDistance = dist;
+
+				if (hitDistance <= SquareFloat(NPCGetInstantKillRadius(bossIndex)))
 				{
 					if (NPCGetFlags(bossIndex) & SFF_FAKE)
 					{
 						SlenderMarkAsFake(bossIndex);
 						return Plugin_Stop;
 					}
+
+					if (statueDamage > 0.0)
+					{
+						int victim = target.index;
+						int userid = GetClientUserId(victim);
+						int healthBefore = GetClientHealth(victim);
+						int bossRef = EntIndexToEntRef(slender);
+						int bossUniqueId = NPCGetUniqueID(bossIndex);
+
+						g_SlenderLastKill[bossIndex] = gameTime;
+
+						SDKHooks_TakeDamage(victim, slender, slender, statueDamage, DMG_CLUB | DMG_PREVENT_PHYSICS_FORCE, -1, NULL_VECTOR, NULL_VECTOR, false);
+
+						int currentVictim = GetClientOfUserId(userid);
+						bool damaged = currentVictim > 0 && IsClientInGame(currentVictim) && (!IsPlayerAlive(currentVictim) || GetClientHealth(currentVictim) < healthBefore);
+
+						if (!NPCIsValid(bossIndex) || NPCGetUniqueID(bossIndex) != bossUniqueId || NPCGetEntIndex(bossIndex) != EntRefToEntIndex(bossRef))
+						{
+							return Plugin_Stop;
+						}
+
+						if (damaged &&
+							GetStatueProfileDisappearUponDamaging(profile, difficulty))
+						{
+							g_SlenderEntityThink[bossIndex] = null;
+							RemoveSlender(bossIndex);
+							return Plugin_Stop;
+						}
+					}
 					else
 					{
 						g_SlenderLastKill[bossIndex] = gameTime;
 						target.StartDeathCam(bossIndex, pos);
 						g_LastStuckTime[bossIndex] = gameTime + NPCGetInstantKillCooldown(bossIndex, difficulty) + 0.1;
+
 						if (NPCGetInstantKillCooldown(bossIndex, difficulty) > 0.0)
 						{
 							g_NpcStatueMoving[bossIndex] = false;
 							loco.ClearStuckStatus();
 						}
+
 						g_SlenderTarget[bossIndex] = INVALID_ENT_REFERENCE;
 					}
 				}
