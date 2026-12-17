@@ -29,6 +29,11 @@ void SlenderChaseBossProcessMovement(int bossEnt)
 		return;
 	}
 
+	if (g_BossDeathPending[bossIndex])
+	{
+		return;
+	}
+
 	INextBot bot = npc.GetBot();
 	CBaseNPC_Locomotion loco = npc.GetLocomotion();
 	CBaseCombatCharacter combatChar = CBaseCombatCharacter(bossEnt);

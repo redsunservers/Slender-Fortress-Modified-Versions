@@ -50,6 +50,10 @@ Action Hook_SlenderOnTakeDamage(int victim, int &attacker, int &inflictor, float
 		SDKUnhook(victim, SDKHook_OnTakeDamageAlive, Hook_SlenderOnTakeDamage);
 		return Plugin_Stop;
 	}
+	if (g_BossDeathPending[bossIndex])
+	{
+		return Plugin_Handled;
+	}
 	int slender = victim;
 	char profile[SF2_MAX_PROFILE_NAME_LENGTH];
 	NPCGetProfile(bossIndex, profile, sizeof(profile));
@@ -380,6 +384,14 @@ Action Hook_SlenderOnTakeDamage(int victim, int &attacker, int &inflictor, float
 		}
 	}
 
+	if (g_SlenderState[bossIndex] != STATE_STUN)
+	{
+		if (NPCGetType(bossIndex) == SF2BossType_Chaser && NPCBossApplyDeathDamage(bossIndex, victim, damage))
+		{
+			return Plugin_Handled;
+		}
+	}
+
 	if (NPCGetType(bossIndex) == SF2BossType_Chaser && damage > 0.0)
 	{
 		int state = g_SlenderState[bossIndex];
@@ -461,6 +473,11 @@ Action Hook_SlenderOnTakeDamage(int victim, int &attacker, int &inflictor, float
 				}
 			}
 		}
+	}
+
+	if (g_BossDeathEnabled[bossIndex])
+	{
+		damage = 0.0;
 	}
 
 	return Plugin_Changed;
@@ -714,4 +731,264 @@ void NPCBossTriggerStun(int bossIndex, int victim, char profile[SF2_MAX_PROFILE_
 
 	// Sound handling. Ignore time check.
 	SlenderPerformVoice(bossIndex, _, SF2BossSound_Stun);
+}
+
+bool NPCBossApplyDeathDamage(int bossIndex, int victim, float damage)
+{
+	if (!g_BossDeathEnabled[bossIndex] || g_BossDeathPending[bossIndex] || !IsRoundPlaying() || g_SlenderSpawning[bossIndex] ||
+		g_SlenderInDeathcam[bossIndex] ||
+		damage <= 0.0)
+	{
+		return false;
+	}
+
+	g_BossDeathHealth[bossIndex] -= damage;
+	if (g_BossDeathHealth[bossIndex] > 0.0)
+	{
+		return false;
+	}
+
+	g_BossDeathPending[bossIndex] = true;
+
+	g_IsSlenderAttacking[bossIndex] = false;
+	g_SlenderEntityThink[bossIndex] = null;
+	g_SlenderAttackTimer[bossIndex] = null;
+	g_SlenderBackupAtkTimer[bossIndex] = null;
+	g_SlenderLaserTimer[bossIndex] = null;
+	g_NpcLifeStealTimer[bossIndex] = null;
+
+	DataPack pack = new DataPack();
+	pack.WriteCell(bossIndex);
+	pack.WriteCell(g_BossDeathGeneration[bossIndex]);
+	pack.WriteCell(g_RoundCount);
+	pack.WriteCell(EntIndexToEntRef(victim));
+	RequestFrame(Frame_BossDeath, pack);
+	return true;
+}
+
+void Frame_BossDeath(any data)
+{
+	DataPack pack = view_as<DataPack>(data);
+	pack.Reset();
+
+	int bossIndex = pack.ReadCell();
+	int generation = pack.ReadCell();
+	int round = pack.ReadCell();
+	int victimRef = pack.ReadCell();
+	delete pack;
+
+	if (bossIndex < 0 || bossIndex >= MAX_BOSSES || !NPCIsValid(bossIndex) || g_BossDeathGeneration[bossIndex] != generation || g_RoundCount != round || !g_BossDeathPending[bossIndex])
+	{
+		return;
+	}
+
+	if (!g_Enabled || !IsRoundPlaying())
+	{
+		g_BossDeathPending[bossIndex] = false;
+		g_BossDeathHealth[bossIndex] = g_BossDeathMaxHealth[bossIndex];
+		return;
+	}
+
+	char profile[SF2_MAX_PROFILE_NAME_LENGTH];
+	NPCGetProfile(bossIndex, profile, sizeof(profile));
+
+	float duration = 0.0;
+	int victim = EntRefToEntIndex(victimRef);
+	if (victim != INVALID_ENT_REFERENCE && NPCGetEntIndex(bossIndex) == victim)
+	{
+		duration = NPCBossCreateDeathModel(bossIndex, victim, profile);
+		RemoveSlender(bossIndex);
+	}
+
+	if (!NPCIsValid(bossIndex) || g_BossDeathGeneration[bossIndex] != generation || g_RoundCount != round || !g_BossDeathPending[bossIndex])
+	{
+		return;
+	}
+
+	float cooldown = GetProfileFloat(profile, "death_cooldown", 30.0);
+	if (cooldown < 0.0)
+	{
+		LogError("Boss profile %s has a negative death_cooldown!", profile);
+		cooldown = 0.0;
+	}
+
+	g_BossDeathRespawnTime[bossIndex] = GetGameTime() + duration + cooldown;
+
+	DataPack timerData;
+	Handle timer = CreateDataTimer(1.0, Timer_BossDeathRespawn, timerData, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
+
+	if (timer == null)
+	{
+		LogError("Could not create death respawn timer for boss %s", profile);
+		g_BossDeathPending[bossIndex] = false;
+		g_BossDeathHealth[bossIndex] = g_BossDeathMaxHealth[bossIndex];
+		return;
+	}
+
+	timerData.WriteCell(bossIndex);
+	timerData.WriteCell(generation);
+	timerData.WriteCell(round);
+}
+
+float NPCBossCreateDeathModel(int bossIndex, int victim, const char[] profile)
+{
+	SF2BossProfileMasterAnimationsData animData;
+	GetBossProfileAnimationsData(profile, animData);
+
+	char animation[256];
+	float playbackRate, duration, cycle, footsteps;
+	int animationIndex;
+
+	if (!animData.GetAnimation("death", GetLocalGlobalDifficulty(bossIndex),
+		animation, sizeof(animation), playbackRate, duration, cycle,
+		footsteps, animationIndex) || animation[0] == '\0' || duration <= 0.0)
+	{
+		LogError("Boss profile %s needs a death animation with a positive duration", profile);
+		return 0.0;
+	}
+
+	char model[PLATFORM_MAX_PATH];
+	GetEntPropString(victim, Prop_Data, "m_ModelName", model, sizeof(model));
+
+	int corpse = CreateEntityByName("prop_dynamic_override");
+	if (corpse == -1)
+	{
+		LogError("Could not create death model for boss %s", profile);
+		return 0.0;
+	}
+
+	DispatchKeyValue(corpse, "model", model);
+	if (!DispatchSpawn(corpse))
+	{
+		LogError("Could not spawn death model for boss %s", profile);
+		RemoveEntity(corpse);
+		return 0.0;
+	}
+
+	ActivateEntity(corpse);
+
+	float pos[3];
+	float angles[3];
+	GetEntPropVector(victim, Prop_Data, "m_angAbsRotation", angles);
+	GetEntPropVector(victim, Prop_Data, "m_vecAbsOrigin", pos);
+	TeleportEntity(corpse, pos, angles, NULL_VECTOR);
+
+	SetEntProp(corpse, Prop_Send, "m_nSkin", GetEntProp(victim, Prop_Send, "m_nSkin"));
+	SetEntProp(corpse, Prop_Send, "m_nBody", GetEntProp(victim, Prop_Send, "m_nBody"));
+	SetEntPropFloat(corpse, Prop_Send, "m_flModelScale",
+		GetEntPropFloat(victim, Prop_Send, "m_flModelScale"));
+
+	SetEntityRenderMode(corpse, view_as<RenderMode>(g_SlenderRenderMode[bossIndex]));
+	SetEntityRenderColor(corpse,
+		g_SlenderRenderColor[bossIndex][0],
+		g_SlenderRenderColor[bossIndex][1],
+		g_SlenderRenderColor[bossIndex][2],
+		g_SlenderRenderColor[bossIndex][3]);
+
+	AcceptEntityInput(corpse, "DisableCollision");
+	if (CBaseCombatCharacter(corpse).LookupSequence(animation) == -1)
+	{
+		LogError("Boss %s: model has no sequence named %s", profile, animation);
+		RemoveEntity(corpse);
+		return 0.0;
+	}
+
+	if (playbackRate <= 0.0)
+	{
+		LogError("Boss %s: death animation playbackrate must be positive", profile);
+		RemoveEntity(corpse);
+		return 0.0;
+	}
+
+	AcceptEntityInput(corpse, "DisableCollision");
+
+	SetVariantString(animation);
+	AcceptEntityInput(corpse, "SetAnimation");
+
+	SetEntProp(corpse, Prop_Data, "m_bSequenceLoops", false);
+	SetEntPropFloat(corpse, Prop_Data, "m_flCycle", 0.0);
+
+	SetVariantFloat(playbackRate);
+	AcceptEntityInput(corpse, "SetPlaybackRate");
+
+	CreateTimer(duration, Timer_KillEntity, EntIndexToEntRef(corpse), TIMER_FLAG_NO_MAPCHANGE);
+	return duration;
+}
+
+Action Timer_BossDeathRespawn(Handle timer, DataPack pack)
+{
+	pack.Reset();
+	int bossIndex = pack.ReadCell();
+	int generation = pack.ReadCell();
+	int round = pack.ReadCell();
+
+	if (bossIndex < 0 || bossIndex >= MAX_BOSSES || !NPCIsValid(bossIndex) || g_BossDeathGeneration[bossIndex] != generation || g_RoundCount != round || !g_BossDeathPending[bossIndex])
+	{
+		return Plugin_Stop;
+	}
+
+	if (!g_Enabled || !IsRoundPlaying())
+	{
+		g_BossDeathPending[bossIndex] = false;
+		g_BossDeathHealth[bossIndex] = g_BossDeathMaxHealth[bossIndex];
+		return Plugin_Stop;
+	}
+
+	if (GetGameTime() < g_BossDeathRespawnTime[bossIndex])
+	{
+		return Plugin_Continue;
+	}
+
+	float mins[3], maxs[3];
+	if (NPCGetRaidHitbox(bossIndex) == 1)
+	{
+		CopyVector(g_SlenderDetectMins[bossIndex], mins);
+		CopyVector(g_SlenderDetectMaxs[bossIndex], maxs);
+	}
+	else
+	{
+		CopyVector(HULL_HUMAN_MINS, mins);
+		CopyVector(HULL_HUMAN_MAXS, maxs);
+	}
+
+
+	g_BossDeathPending[bossIndex] = false;
+	g_BossDeathHealth[bossIndex] = g_BossDeathMaxHealth[bossIndex];
+
+	// SpawnSlender adds player scaling; restore the unscaled starting value.
+	NPCChaserSetStunInitialHealth(bossIndex, g_BossDeathStunBaseHealth[bossIndex]);
+	ArrayList spawnPoint = new ArrayList();
+	float teleportPos[3];
+	int ent = -1, spawnTeam = 0;
+	while ((ent = FindEntityByClassname(ent, "info_player_teamspawn")) != -1)
+	{
+		spawnTeam = GetEntProp(ent, Prop_Data, "m_iInitialTeamNum");
+		if (spawnTeam == TFTeam_Red)
+		{
+			spawnPoint.Push(ent);
+		}
+
+	}
+	ent = -1;
+	if (spawnPoint.Length > 0)
+	{
+		for (int npcIndex = 0; npcIndex < MAX_BOSSES; npcIndex++)
+		{
+			ent = spawnPoint.Get(GetRandomInt(0, spawnPoint.Length - 1));
+
+			if (IsValidEntity(ent))
+			{
+				GetEntPropVector(ent, Prop_Data, "m_vecAbsOrigin", teleportPos);
+				SF2NPC_BaseNPC Npc = view_as<SF2NPC_BaseNPC>(npcIndex);
+				if (!Npc.IsValid())
+				{
+					continue;
+				}
+				SpawnSlender(SF2NPC_BaseNPC(bossIndex), teleportPos);
+			}
+		}
+	}
+	delete spawnPoint;
+
+	return Plugin_Stop;
 }

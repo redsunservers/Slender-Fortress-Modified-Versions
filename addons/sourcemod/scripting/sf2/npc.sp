@@ -2727,6 +2727,11 @@ void RemoveProfile(int bossIndex)
 
 void SpawnSlender(SF2NPC_BaseNPC Npc, const float pos[3])
 {
+	if (Npc.IsValid() && g_BossDeathPending[Npc.Index])
+	{
+		return;
+	}
+
 	if (!IsRoundPlaying())
 	{
 		return;
@@ -4216,6 +4221,10 @@ static Action Timer_SlenderTeleportThink(Handle timer, any bossIndex)
 	if (timer != g_SlenderThink[bossIndex])
 	{
 		return Plugin_Stop;
+	}
+	if (g_BossDeathPending[bossIndex])
+	{
+		return Plugin_Continue;
 	}
 
 	if (SF_IsBoxingMap())

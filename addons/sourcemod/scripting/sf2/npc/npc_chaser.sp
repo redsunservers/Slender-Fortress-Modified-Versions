@@ -1425,6 +1425,18 @@ void NPCChaserOnSelectProfile(int npcIndex, bool invincible)
 	char profile[SF2_MAX_PROFILE_NAME_LENGTH];
 	NPCGetProfile(npcIndex, profile, sizeof(profile));
 
+	g_BossDeathGeneration[npcIndex]++;
+	g_BossDeathPending[npcIndex] = false;
+	g_BossDeathMaxHealth[npcIndex] = GetProfileFloat(profile, "death_health", 0.0);
+	g_BossDeathHealth[npcIndex] = g_BossDeathMaxHealth[npcIndex];
+	g_BossDeathEnabled[npcIndex] = !invincible && GetProfileNum(profile, "death_enable", 0) != 0;
+
+	if (g_BossDeathEnabled[npcIndex] && g_BossDeathMaxHealth[npcIndex] <= 0.0)
+	{
+		LogError("Boss profile %s enables death without a death_health value!", profile);
+		g_BossDeathEnabled[npcIndex] = false;
+	}
+
 	g_NpcWakeRadius[npcIndex] = GetChaserProfileWakeRadius(profile);
 
 	for (int difficulty = 0; difficulty < Difficulty_Max; difficulty++)
@@ -1614,6 +1626,7 @@ void NPCChaserOnSelectProfile(int npcIndex, bool invincible)
 	}
 
 	NPCChaserSetStunHealth(npcIndex, NPCChaserGetStunInitialHealth(npcIndex));
+	g_BossDeathStunBaseHealth[npcIndex] = NPCChaserGetStunInitialHealth(npcIndex);
 
 	NPCSetAddSpeed(npcIndex, -NPCGetAddSpeed(npcIndex));
 	NPCSetAddMaxSpeed(npcIndex, -NPCGetAddMaxSpeed(npcIndex));
@@ -2167,6 +2180,11 @@ static Action Timer_InstantKillThink(Handle timer, int bossIndex)
 	}
 
 	if ((NPCGetFlags(bossIndex) & SFF_MARKEDASFAKE))
+	{
+		return Plugin_Continue;
+	}
+
+	if (g_BossDeathPending[bossIndex])
 	{
 		return Plugin_Continue;
 	}
