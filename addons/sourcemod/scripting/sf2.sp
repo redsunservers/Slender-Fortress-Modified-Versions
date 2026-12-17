@@ -510,8 +510,16 @@ int g_PlayerQueuePoints[MAXTF2PLAYERS];
 bool g_PlayerPlaying[MAXTF2PLAYERS];
 bool g_PlayerBackStabbed[MAXTF2PLAYERS];
 Handle g_PlayerOverlayCheck[MAXTF2PLAYERS];
-
 Handle g_PlayerSwitchBlueTimer[MAXTF2PLAYERS];
+
+//Boss data
+bool g_BossDeathEnabled[MAX_BOSSES];
+bool g_BossDeathPending[MAX_BOSSES];
+int g_BossDeathGeneration[MAX_BOSSES];
+float g_BossDeathHealth[MAX_BOSSES];
+float g_BossDeathMaxHealth[MAX_BOSSES];
+float g_BossDeathStunBaseHealth[MAX_BOSSES];
+float g_BossDeathRespawnTime[MAX_BOSSES];
 
 // Player stress data.
 float g_PlayerStressAmount[MAXTF2PLAYERS];
@@ -3070,18 +3078,8 @@ void CollectPage(int page, int activator)
 {
 	if (g_RoundState == SF2RoundState_Grace)
 	{
-		char noGracePage[PLATFORM_MAX_PATH];
-		g_DifficultyNoGracePageConVar.GetString(noGracePage, sizeof(noGracePage));
-		if (noGracePage[0])
-		{
-			char match[4];
-			IntToString(g_DifficultyConVar.IntValue, match, sizeof(match));
-			if (StrContains(noGracePage, match) != -1)
-			{
-				CPrintToChat(activator, "{royalblue}%t {default}%t", "SF2 Prefix", "SF2 Grace Period Page");
-				return;
-			}
-		}
+		CPrintToChat(activator, "{royalblue}%t {default}Wait until grace period ends!", "SF2 Prefix");
+		return;
 	}
 
 	if (SF_SpecialRound(SPECIALROUND_ESCAPETICKETS))
