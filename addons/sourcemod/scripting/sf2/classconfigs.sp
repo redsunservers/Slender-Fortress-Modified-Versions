@@ -18,6 +18,7 @@ float g_ClassHealthPickupMultiplier[MAX_CLASSES + 1];
 
 float g_ClassBossPriorityMultiplier[MAX_CLASSES + 1];
 float g_ClassBossHearingSensitivity[MAX_CLASSES + 1];
+float g_ClassBossSoundVolume[MAX_CLASSES + 1];
 
 float g_ClassBlinkRateMultiplier[MAX_CLASSES + 1];
 
@@ -28,6 +29,7 @@ float g_ClassUltravisionRadiusMultiplier[MAX_CLASSES + 1];
 float g_ClassUltravisionBrightnessMultiplier[MAX_CLASSES + 1];
 float g_ClassUltravisionFadeInTimer[MAX_CLASSES + 1];
 
+bool g_ClassUsesNightvision[MAX_CLASSES + 1];
 float g_ClassNightvisionRadiusMultiplier[MAX_CLASSES + 1];
 float g_ClassNightvisionBrightnessMultiplier[MAX_CLASSES + 1];
 
@@ -256,6 +258,12 @@ static void PrecacheClassProfiles()
 
 		g_ClassBossPriorityMultiplier[i] = GetClassStatFloat(className, "boss_priority");
 		g_ClassBossHearingSensitivity[i] = GetClassStatFloat(className, "boss_hearing_multiplier", 1.0);
+		g_ClassBossSoundVolume[i] = GetClassStatFloat(className, "sound_perception", 1.0);
+		if (g_ClassBossSoundVolume[i] < 0.0 || g_ClassBossSoundVolume[i] > 1.0)
+		{
+			LogError("Invalid boss_sound_volume for class %s; expected 0.0 to 1.0", className);
+			g_ClassBossSoundVolume[i] = 1.0;
+		}
 
 		g_ClassBlinkRateMultiplier[i] = GetClassStatFloat(className, "blink_rate_multiplier", 1.0);
 
@@ -266,6 +274,7 @@ static void PrecacheClassProfiles()
 		g_ClassUltravisionBrightnessMultiplier[i] = GetClassStatFloat(className, "ultravision_brightness_multiplier", 1.0);
 		g_ClassUltravisionFadeInTimer[i] = GetClassStatFloat(className, "ultravision_fadein_timer");
 
+		g_ClassUsesNightvision[i] = !!GetClassStatNum(className, "has_nightvision", 0);
 		g_ClassNightvisionRadiusMultiplier[i] = GetClassStatFloat(className, "nightvision_radius_multiplier", 1.0);
 		g_ClassNightvisionBrightnessMultiplier[i] = GetClassStatFloat(className, "nightvision_brightness_multiplier", 1.0);
 
@@ -432,6 +441,7 @@ void PrintClassPerks(int client, TFClassType class)
 	PrintClassStat(client, "Flashlight recharge time", g_ClassFlashlightRechargeRate[i], 1.0, false);
 
 	PrintClassStat(client, "Noise made (bosses hear you)", g_ClassBossHearingSensitivity[i] == 0.0 ? 1.0 : 1.0 / g_ClassBossHearingSensitivity[i], 1.0, false);
+	PrintClassStat(client, "Auditory perception", g_ClassBossSoundVolume[i], 1.0, true);
 	if (g_ClassBossPriorityMultiplier[i] != 0.0)
 	{
 		PrintClassStat(client, "Boss targeting priority", 1.0 + g_ClassBossPriorityMultiplier[i], 1.0, false);
@@ -473,5 +483,9 @@ void PrintClassPerks(int client, TFClassType class)
 	if (g_ClassBlockedOnThanatophobia[i])
 	{
 		PrintClassFlag(client, "Cannot be played on Thanatophobia", false);
+	}
+	if (g_ClassUsesNightvision[i])
+	{
+		PrintClassFlag(client, "Nightvision replaces flashlight", true);
 	}
 }
