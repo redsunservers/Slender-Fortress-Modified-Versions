@@ -1431,10 +1431,11 @@ Action Timer_ClientCheckCamp(Handle timer, any userid)
 		}
 		/*if (IsSpaceOccupiedIgnorePlayers(pos, mins, maxs, client))
 			//LogSF2Message("[SF2 AFK TIMER] Client %i (%N) is stuck, no actions taken", client, client);*/
-		if (!SF_IsBoxingMap() && g_CampingEnabledConVar.BoolValue && IsRoundPlaying() &&
+		if (!SF_IsBoxingMap() && g_CampingEnabledConVar.BoolValue &&
+		IsRoundPlaying() &&
 			g_PlayerStaticAmount[client] <= g_CampingNoStrikeSanityConVar.FloatValue &&
 			(closestBoss == -1 || g_CampingNoStrikeBossDistanceConVar.FloatValue < 0.0 || distFromClosestBoss > SquareFloat(g_CampingNoStrikeBossDistanceConVar.FloatValue)) &&
-			distFromLastPosition <= SquareFloat(g_CampingMinDistanceConVar.FloatValue) && (NPCGetType(slender) == SF2BossType_Statue))
+			distFromLastPosition <= SquareFloat(g_CampingMinDistanceConVar.FloatValue))
 		{
 			isCamping = true;
 			//LogSF2Message("[SF2 AFK TIMER] Client %i (%N) is afk, or camping", client, client);
