@@ -1,0 +1,5 @@
+"VertexLitGeneric"
+{
+	"$basetexture"	"models/eno/bot_male/manaquin_clothed"
+	"$surfaceprop"	"default"
+}
