@@ -666,7 +666,7 @@ Action Timer_SlenderBlinkBossThink(Handle timer, any entref)
 			ArrayList soundList;
 			char buffer[PLATFORM_MAX_PATH];
 			GetStatueProfileSingleMoveSounds(profile, soundInfo);
-			soundInfo.EmitSound(_, slender);
+			EmitBossProfileSound(soundInfo, slender);
 
 			GetStatueProfileMoveSounds(profile, soundInfo);
 			soundList = soundInfo.Paths;
@@ -675,7 +675,7 @@ Action Timer_SlenderBlinkBossThink(Handle timer, any entref)
 				soundList.GetString(GetRandomInt(0, soundList.Length - 1), buffer, sizeof(buffer));
 				if (buffer[0] != '\0')
 				{
-					EmitSoundToAll(buffer, slender, soundInfo.Channel, soundInfo.Level, SND_CHANGEVOL, soundInfo.Volume, soundInfo.Pitch);
+					EmitBossSoundToAll(buffer, slender, soundInfo.Channel, soundInfo.Level, SND_CHANGEVOL, soundInfo.Volume, soundInfo.Pitch);
 				}
 			}
 			soundList = null;

@@ -2830,7 +2830,7 @@ void SpawnSlender(SF2NPC_BaseNPC Npc, const float pos[3])
 
 	if (g_SlenderEngineSound[bossIndex][0] != '\0')
 	{
-		EmitSoundToAll(g_SlenderEngineSound[bossIndex], npcEntity.iEnt, SNDCHAN_STATIC, GetBossProfileEngineSoundLevel(profile),
+		EmitBossSoundToAll(g_SlenderEngineSound[bossIndex], npcEntity.iEnt, SNDCHAN_STATIC, GetBossProfileEngineSoundLevel(profile),
 		_, GetBossProfileEngineSoundVolume(profile));
 	}
 
@@ -3136,7 +3136,7 @@ void SpawnSlender(SF2NPC_BaseNPC Npc, const float pos[3])
 	{
 		SF2BossProfileSoundInfo soundInfo;
 		GetBossProfileSpawnLocalSounds(profile, soundInfo);
-		soundInfo.EmitSound(_, EntRefToEntIndex(g_SlenderEnt[bossIndex]));
+		EmitBossProfileSound(soundInfo, EntRefToEntIndex(g_SlenderEnt[bossIndex]));
 	}
 
 	// Call our forward.
@@ -3880,7 +3880,7 @@ void SlenderPerformVoiceCooldown(int bossIndex, int slender, SF2BossProfileSound
 			g_SlenderNextVoiceSound[bossIndex] = GetGameTime() + cooldown;
 			return;
 		}
-		soundInfo.EmitSound(_, slender, _, _, SF_SpecialRound(SPECIALROUND_TINYBOSSES) ? 25 : 0);
+		EmitBossProfileSound(soundInfo, slender, SF_SpecialRound(SPECIALROUND_TINYBOSSES) ? 25 : 0);
 		g_SlenderNextVoiceSound[bossIndex] = GetGameTime() + cooldown;
 	}
 }
@@ -3917,7 +3917,7 @@ void SlenderCastFootstep(int bossIndex)
 	GetEntPropVector(slender, Prop_Data, "m_vecAbsOrigin", myPos);
 
 	g_SlenderNextFootstepSound[bossIndex] = GetGameTime() + g_SlenderFootstepTime[bossIndex];
-	soundInfo.EmitSound(_, slender);
+	EmitBossProfileSound(soundInfo, slender);
 	if (NPCChaserGetEarthquakeFootstepsState(bossIndex))
 	{
 		UTIL_ScreenShake(myPos, NPCChaserGetEarthquakeFootstepsAmplitude(bossIndex),
@@ -3967,7 +3967,7 @@ void SlenderCastFootstepAnimEvent(int bossIndex, int event, int slender)
 	float myPos[3];
 	GetEntPropVector(slender, Prop_Data, "m_vecAbsOrigin", myPos);
 
-	soundInfo.EmitSound(_, slender);
+	EmitBossProfileSound(soundInfo, slender);
 	if (NPCChaserGetEarthquakeFootstepsState(bossIndex))
 	{
 		UTIL_ScreenShake(myPos, NPCChaserGetEarthquakeFootstepsAmplitude(bossIndex),
@@ -4013,7 +4013,7 @@ void SlenderCastAnimEvent(int bossIndex, int event, int slender)
 	{
 		return;
 	}
-	soundInfo.EmitSound(_, slender);
+	EmitBossProfileSound(soundInfo, slender);
 }
 
 void SlenderCreateParticle(int bossIndex, const char[] sectionName, float particleZPos)
@@ -5363,6 +5363,86 @@ bool SpawnProxy(int client, int bossIndex, float teleportPos[3], int &spawnPoint
 	}
 
 	return true;
+}
+
+void EmitBossSoundToAll(const char[] sample,
+	int entity = SOUND_FROM_PLAYER,
+	int channel = SNDCHAN_AUTO,
+	int level = SNDLEVEL_NORMAL,
+	int flags = SND_NOFLAGS,
+	float volume = SNDVOL_NORMAL,
+	int pitch = SNDPITCH_NORMAL,
+	int speakerentity = -1,
+	const float origin[3] = NULL_VECTOR,
+	const float dir[3] = NULL_VECTOR,
+	bool updatePos = true,
+	float soundtime = 0.0)
+{
+	int listeners[MAX_CLASSES + 1][MAXPLAYERS];
+	int counts[MAX_CLASSES + 1];
+
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (!IsClientInGame(client))
+		{
+			continue;
+		}
+
+		int classIndex = 0;
+		if (IsClassConfigsValid())
+		{
+			int playerClass = view_as<int>(TF2_GetPlayerClass(client));
+			if (playerClass > 0 && playerClass <= MAX_CLASSES)
+			{
+				classIndex = playerClass;
+			}
+		}
+
+		listeners[classIndex][counts[classIndex]++] = client;
+	}
+
+	for (int classIndex = 0; classIndex <= MAX_CLASSES; classIndex++)
+	{
+		if (counts[classIndex] == 0)
+		{
+			continue;
+		}
+
+		float multiplier = classIndex == 0 ? 1.0 : g_ClassBossSoundVolume[classIndex];
+
+		EmitSound(listeners[classIndex], counts[classIndex], sample, entity,
+			channel, level, flags, volume * multiplier, pitch, speakerentity,
+			origin, dir, updatePos, soundtime);
+	}
+}
+
+void EmitBossProfileSound(SF2BossProfileSoundInfo soundInfo, int bossEntity,
+	int addPitch = 0)
+{
+	ArrayList paths = soundInfo.Paths;
+	if (paths == null || paths.Length <= 0)
+	{
+		return;
+	}
+
+	char sample[PLATFORM_MAX_PATH];
+	paths.GetString(GetRandomInt(0, paths.Length - 1), sample, sizeof(sample));
+
+	int randomPitch = GetRandomInt(soundInfo.PitchRandomMin, soundInfo.PitchRandomMax);
+	int pitch = (soundInfo.PitchRandomMin == soundInfo.Pitch &&
+		soundInfo.PitchRandomMax == soundInfo.Pitch) ? soundInfo.Pitch : randomPitch;
+
+	float remaining = soundInfo.Volume;
+	int volumeCount = RoundToCeil(soundInfo.Volume);
+
+	for (int i = 0; i < volumeCount; i++)
+	{
+		float volume = remaining > 1.0 ? 1.0 : remaining;
+		remaining -= volume;
+
+		EmitBossSoundToAll(sample, bossEntity, soundInfo.Channel,
+			soundInfo.Level, soundInfo.Flags, volume, pitch + addPitch);
+	}
 }
 
 #include "sf2/npc/npc_chaser.sp"

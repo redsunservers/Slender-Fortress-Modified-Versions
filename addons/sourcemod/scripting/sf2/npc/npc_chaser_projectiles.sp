@@ -210,7 +210,7 @@ int NPCChaserProjectileShoot(int bossIndex, int slender, int target, const char[
 
 					if (i == 0)
 					{
-						EmitSoundToAll(g_SlenderFireballShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+						EmitBossSoundToAll(g_SlenderFireballShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 					}
 					g_NpcProjectileCooldown[bossIndex] = GetGameTime() + GetRandomFloat(min, max);
 				}
@@ -259,7 +259,7 @@ int NPCChaserProjectileShoot(int bossIndex, int slender, int target, const char[
 
 					if (i == 0)
 					{
-						EmitSoundToAll(g_SlenderFireballShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+						EmitBossSoundToAll(g_SlenderFireballShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 					}
 					g_NpcProjectileCooldown[bossIndex] = GetGameTime() + GetRandomFloat(min, max);
 				}
@@ -304,7 +304,7 @@ int NPCChaserProjectileShoot(int bossIndex, int slender, int target, const char[
 
 					if (i == 0)
 					{
-						EmitSoundToAll(g_SlenderRocketShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+						EmitBossSoundToAll(g_SlenderRocketShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 					}
 					g_NpcProjectileCooldown[bossIndex] = GetGameTime() + GetRandomFloat(min, max);
 				}
@@ -359,7 +359,7 @@ int NPCChaserProjectileShoot(int bossIndex, int slender, int target, const char[
 
 					if (i == 0)
 					{
-						EmitSoundToAll(g_SlenderRocketShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+						EmitBossSoundToAll(g_SlenderRocketShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 					}
 					g_NpcProjectileCooldown[bossIndex] = GetGameTime() + GetRandomFloat(min, max);
 				}
@@ -408,7 +408,7 @@ int NPCChaserProjectileShoot(int bossIndex, int slender, int target, const char[
 
 						if (i == 0)
 						{
-							EmitSoundToAll(g_SlenderGrenadeShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+							EmitBossSoundToAll(g_SlenderGrenadeShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 						}
 						g_NpcProjectileCooldown[bossIndex] = GetGameTime() + GetRandomFloat(min, max);
 					}
@@ -453,7 +453,7 @@ int NPCChaserProjectileShoot(int bossIndex, int slender, int target, const char[
 
 					if (i == 0)
 					{
-						EmitSoundToAll(g_SlenderSentryRocketShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+						EmitBossSoundToAll(g_SlenderSentryRocketShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 					}
 					g_NpcProjectileCooldown[bossIndex] = GetGameTime() + GetRandomFloat(min, max);
 				}
@@ -505,7 +505,7 @@ int NPCChaserProjectileShoot(int bossIndex, int slender, int target, const char[
 						CreateTimer(5.0, Timer_KillEntity, EntIndexToEntRef(projectileEnt), TIMER_FLAG_NO_MAPCHANGE);
 						if (i == 0)
 						{
-							EmitSoundToAll(g_SlenderArrowShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+							EmitBossSoundToAll(g_SlenderArrowShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 						}
 						g_NpcProjectileCooldown[bossIndex] = GetGameTime() + GetRandomFloat(min, max);
 					}
@@ -549,7 +549,7 @@ int NPCChaserProjectileShoot(int bossIndex, int slender, int target, const char[
 
 					if (i == 0)
 					{
-						EmitSoundToAll(g_SlenderManglerShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+						EmitBossSoundToAll(g_SlenderManglerShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 					}
 					g_NpcProjectileCooldown[bossIndex] = GetGameTime() + GetRandomFloat(min, max);
 				}
@@ -596,7 +596,7 @@ int NPCChaserProjectileShoot(int bossIndex, int slender, int target, const char[
 
 					if (i == 0)
 					{
-						EmitSoundToAll(g_SlenderBaseballShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+						EmitBossSoundToAll(g_SlenderBaseballShootSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 					}
 					g_NpcProjectileCooldown[bossIndex] = GetGameTime() + GetRandomFloat(min, max);
 				}
@@ -826,7 +826,7 @@ static Action Hook_ProjectileAttackTouch(int entity, int other)
 				int bossIndex = NPCGetFromEntIndex(slender);
 				if (bossIndex != -1)
 				{
-					EmitSoundToAll(FIREBALL_IMPACT, entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+					EmitBossSoundToAll(FIREBALL_IMPACT, entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 				}
 				CreateGeneralParticle(entity, "spell_batball_impact_blue");
 			}
@@ -839,7 +839,7 @@ static Action Hook_ProjectileAttackTouch(int entity, int other)
 			int slender = GetEntPropEnt(entity, Prop_Send, "m_hOwnerEntity");
 			if (slender != INVALID_ENT_REFERENCE)
 			{
-				EmitSoundToAll(FIREBALL_IMPACT, entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+				EmitBossSoundToAll(FIREBALL_IMPACT, entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 				CreateGeneralParticle(entity, "bombinomicon_burningdebris");
 			}
 		}
@@ -939,7 +939,7 @@ static Action Hook_ProjectileTouch(int entity, int other)
 				int bossIndex = NPCGetFromEntIndex(slender);
 				if (bossIndex != -1)
 				{
-					EmitSoundToAll(g_SlenderFireballExplodeSound[bossIndex], entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+					EmitBossSoundToAll(g_SlenderFireballExplodeSound[bossIndex], entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 				}
 				CreateGeneralParticle(entity, "spell_batball_impact_blue");
 			}
@@ -955,7 +955,7 @@ static Action Hook_ProjectileTouch(int entity, int other)
 				int bossIndex = NPCGetFromEntIndex(slender);
 				if (bossIndex != -1)
 				{
-					EmitSoundToAll(g_SlenderFireballExplodeSound[bossIndex], entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
+					EmitBossSoundToAll(g_SlenderFireballExplodeSound[bossIndex], entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING, _, 1.0);
 				}
 				CreateGeneralParticle(entity, "bombinomicon_burningdebris");
 			}
@@ -1075,15 +1075,15 @@ static Action Hook_ProjectileTouch(int entity, int other)
 						{
 							case 0:
 							{
-								EmitSoundToAll(MANGLER_EXPLODE1, entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+								EmitBossSoundToAll(MANGLER_EXPLODE1, entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 							}
 							case 1:
 							{
-								EmitSoundToAll(MANGLER_EXPLODE2, entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+								EmitBossSoundToAll(MANGLER_EXPLODE2, entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 							}
 							case 2:
 							{
-								EmitSoundToAll(MANGLER_EXPLODE3, entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+								EmitBossSoundToAll(MANGLER_EXPLODE3, entity, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 							}
 						}
 					}

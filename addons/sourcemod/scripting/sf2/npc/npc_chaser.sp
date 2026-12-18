@@ -3437,7 +3437,7 @@ void SlenderDoDamageEffects(int bossIndex, int attackIndex, SF2_BasePlayer clien
 					}
 					if (g_SlenderJarateHitSound[bossIndex][0] != '\0') //No sound, what?
 					{
-						EmitSoundToAll(g_SlenderJarateHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+						EmitBossSoundToAll(g_SlenderJarateHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 					}
 					client.ChangeCondition(TFCond_Jarated, _, NPCChaserGetJarateDuration(bossIndex, difficulty));
 					break;
@@ -3479,7 +3479,7 @@ void SlenderDoDamageEffects(int bossIndex, int attackIndex, SF2_BasePlayer clien
 					}
 					if (g_SlenderJarateHitSound[bossIndex][0] != '\0') //No sound, what?
 					{
-						EmitSoundToAll(g_SlenderJarateHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+						EmitBossSoundToAll(g_SlenderJarateHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 					}
 					client.ChangeCondition(TFCond_Jarated, _, NPCChaserGetJarateDuration(bossIndex, difficulty));
 				}
@@ -3525,7 +3525,7 @@ void SlenderDoDamageEffects(int bossIndex, int attackIndex, SF2_BasePlayer clien
 					}
 					if (g_SlenderMilkHitSound[bossIndex][0] != '\0') //No sound, what?
 					{
-						EmitSoundToAll(g_SlenderMilkHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+						EmitBossSoundToAll(g_SlenderMilkHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 					}
 					client.ChangeCondition(TFCond_Milked, _, NPCChaserGetMilkDuration(bossIndex, difficulty));
 					break;
@@ -3567,7 +3567,7 @@ void SlenderDoDamageEffects(int bossIndex, int attackIndex, SF2_BasePlayer clien
 					}
 					if (g_SlenderMilkHitSound[bossIndex][0] != '\0') //No sound, what?
 					{
-						EmitSoundToAll(g_SlenderMilkHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+						EmitBossSoundToAll(g_SlenderMilkHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 					}
 					client.ChangeCondition(TFCond_Milked, _, NPCChaserGetMilkDuration(bossIndex, difficulty));
 				}
@@ -3613,7 +3613,7 @@ void SlenderDoDamageEffects(int bossIndex, int attackIndex, SF2_BasePlayer clien
 					}
 					if (g_SlenderGasHitSound[bossIndex][0] != '\0') //No sound, what?
 					{
-						EmitSoundToAll(g_SlenderGasHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+						EmitBossSoundToAll(g_SlenderGasHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 					}
 					client.ChangeCondition(TFCond_Gas, _, NPCChaserGetGasDuration(bossIndex, difficulty));
 					break;
@@ -3655,7 +3655,7 @@ void SlenderDoDamageEffects(int bossIndex, int attackIndex, SF2_BasePlayer clien
 					}
 					if (g_SlenderGasHitSound[bossIndex][0] != '\0') //No sound, what?
 					{
-						EmitSoundToAll(g_SlenderGasHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+						EmitBossSoundToAll(g_SlenderGasHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 					}
 					client.ChangeCondition(TFCond_Gas, _, NPCChaserGetGasDuration(bossIndex, difficulty));
 				}
@@ -3840,7 +3840,7 @@ void SlenderDoDamageEffects(int bossIndex, int attackIndex, SF2_BasePlayer clien
 					}
 					if (g_SlenderStunHitSound[bossIndex][0] != '\0' && NPCChaserGetStunAttackType(bossIndex) != 4) //No sound, what?
 					{
-						EmitSoundToAll(g_SlenderStunHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+						EmitBossSoundToAll(g_SlenderStunHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 					}
 					switch (NPCChaserGetStunAttackType(bossIndex))
 					{
@@ -3903,7 +3903,7 @@ void SlenderDoDamageEffects(int bossIndex, int attackIndex, SF2_BasePlayer clien
 					}
 					if (g_SlenderStunHitSound[bossIndex][0] != '\0' && NPCChaserGetStunAttackType(bossIndex) != 4) //No sound, what?
 					{
-						EmitSoundToAll(g_SlenderStunHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+						EmitBossSoundToAll(g_SlenderStunHitSound[bossIndex], slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 					}
 					switch (NPCChaserGetStunAttackType(bossIndex))
 					{
@@ -4483,7 +4483,7 @@ void TriggerKey(int caller)
 		}
 	}
 	RemoveEntity(caller);
-	EmitSoundToAll("ui/itemcrate_smash_ultrarare_short.wav", caller, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+	EmitBossSoundToAll("ui/itemcrate_smash_ultrarare_short.wav", caller, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 }
 
 bool NPC_CanAttackProps(int bossIndex, float flAttackRange, float flAttackFOV)

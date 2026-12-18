@@ -1147,7 +1147,7 @@ Action Timer_SlenderChaseBossThink(Handle timer, any entref) //God damn you are 
 							SlenderToggleParticleEffects(npcEntity.index);
 							GetChaserProfileCloakParticle(slenderProfile, cloakParticle, sizeof(cloakParticle));
 							SlenderCreateParticle(chaserBoss.Index, cloakParticle, 35.0);
-							EmitSoundToAll(g_SlenderCloakOnSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+							EmitBossSoundToAll(g_SlenderCloakOnSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 							g_NpcHasCloaked[chaserBoss.Index] = true;
 							Call_StartForward(g_OnBossCloakedFwd);
 							Call_PushCell(chaserBoss.Index);
@@ -1162,7 +1162,7 @@ Action Timer_SlenderChaseBossThink(Handle timer, any entref) //God damn you are 
 							SlenderToggleParticleEffects(npcEntity.index, true);
 							GetChaserProfileCloakParticle(slenderProfile, cloakParticle, sizeof(cloakParticle));
 							SlenderCreateParticle(chaserBoss.Index, cloakParticle, 35.0);
-							EmitSoundToAll(g_SlenderCloakOffSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+							EmitBossSoundToAll(g_SlenderCloakOffSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 							g_SlenderNextCloakTime[chaserBoss.Index] = gameTime + NPCChaserGetCloakCooldown(chaserBoss.Index, difficulty);
 							Call_StartForward(g_OnBossDecloakedFwd);
 							Call_PushCell(chaserBoss.Index);
@@ -1823,7 +1823,7 @@ Action Timer_SlenderChaseBossThink(Handle timer, any entref) //God damn you are 
 								SlenderToggleParticleEffects(npcEntity.index);
 								GetChaserProfileCloakParticle(slenderProfile, cloakParticle, sizeof(cloakParticle));
 								SlenderCreateParticle(chaserBoss.Index, cloakParticle, 35.0);
-								EmitSoundToAll(g_SlenderCloakOnSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+								EmitBossSoundToAll(g_SlenderCloakOnSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 								Call_StartForward(g_OnBossCloakedFwd);
 								Call_PushCell(chaserBoss.Index);
 								Call_Finish();
@@ -1849,7 +1849,7 @@ Action Timer_SlenderChaseBossThink(Handle timer, any entref) //God damn you are 
 								SlenderToggleParticleEffects(npcEntity.index, true);
 								GetChaserProfileCloakParticle(slenderProfile, cloakParticle, sizeof(cloakParticle));
 								SlenderCreateParticle(chaserBoss.Index, cloakParticle, 35.0);
-								EmitSoundToAll(g_SlenderCloakOffSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+								EmitBossSoundToAll(g_SlenderCloakOffSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 								g_SlenderNextCloakTime[chaserBoss.Index] = gameTime + NPCChaserGetCloakCooldown(chaserBoss.Index, difficulty);
 								Call_StartForward(g_OnBossDecloakedFwd);
 								Call_PushCell(chaserBoss.Index);
@@ -2104,7 +2104,7 @@ Action Timer_SlenderChaseBossThink(Handle timer, any entref) //God damn you are 
 					SlenderToggleParticleEffects(npcEntity.index, true);
 					GetChaserProfileCloakParticle(slenderProfile, cloakParticle, sizeof(cloakParticle));
 					SlenderCreateParticle(chaserBoss.Index, cloakParticle, 35.0);
-					EmitSoundToAll(g_SlenderCloakOffSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+					EmitBossSoundToAll(g_SlenderCloakOffSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 					g_SlenderNextCloakTime[chaserBoss.Index] = gameTime + NPCChaserGetCloakCooldown(chaserBoss.Index, difficulty);
 					Call_StartForward(g_OnBossDecloakedFwd);
 					Call_PushCell(chaserBoss.Index);
@@ -2138,7 +2138,7 @@ Action Timer_SlenderChaseBossThink(Handle timer, any entref) //God damn you are 
 					SlenderToggleParticleEffects(npcEntity.index, true);
 					GetChaserProfileCloakParticle(slenderProfile, cloakParticle, sizeof(cloakParticle));
 					SlenderCreateParticle(chaserBoss.Index, cloakParticle, 35.0);
-					EmitSoundToAll(g_SlenderCloakOffSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+					EmitBossSoundToAll(g_SlenderCloakOffSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 					g_SlenderNextCloakTime[chaserBoss.Index] = gameTime + NPCChaserGetCloakCooldown(chaserBoss.Index, difficulty);
 					Call_StartForward(g_OnBossDecloakedFwd);
 					Call_PushCell(chaserBoss.Index);
@@ -2237,7 +2237,7 @@ Action Timer_SlenderChaseBossThink(Handle timer, any entref) //God damn you are 
 							SlenderToggleParticleEffects(npcEntity.index, true);
 							GetChaserProfileCloakParticle(slenderProfile, cloakParticle, sizeof(cloakParticle));
 							SlenderCreateParticle(chaserBoss.Index, cloakParticle, 35.0);
-							EmitSoundToAll(g_SlenderCloakOffSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+							EmitBossSoundToAll(g_SlenderCloakOffSound[chaserBoss.Index], npcEntity.index, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 							g_SlenderNextCloakTime[chaserBoss.Index] = gameTime + NPCChaserGetCloakCooldown(chaserBoss.Index, difficulty);
 							Call_StartForward(g_OnBossDecloakedFwd);
 							Call_PushCell(chaserBoss.Index);

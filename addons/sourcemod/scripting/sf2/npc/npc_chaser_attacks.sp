@@ -995,7 +995,7 @@ Action Timer_SlenderChaseBossAttack(Handle timer, any entref)
 									GetChaserProfileDamageParticleSound(profile, damageEffectSound, sizeof(damageEffectSound));
 									if (damageEffectSound[0] != '\0')
 									{
-										EmitSoundToAll(damageEffectSound, slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+										EmitBossSoundToAll(damageEffectSound, slender, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 									}
 								}
 							}
@@ -1061,7 +1061,7 @@ Action Timer_SlenderChaseBossAttack(Handle timer, any entref)
 				{
 					SF2BossProfileSoundInfo soundInfo;
 					hitSounds.GetArray(hitSounds.Length == 1 ? 0 : attackIndex, soundInfo, sizeof(soundInfo));
-					soundInfo.EmitSound(_, slender);
+					EmitBossProfileSound(soundInfo, slender);
 				}
 			}
 			else
@@ -1071,7 +1071,7 @@ Action Timer_SlenderChaseBossAttack(Handle timer, any entref)
 				{
 					SF2BossProfileSoundInfo soundInfo;
 					missSounds.GetArray(missSounds.Length == 1 ? 0 : attackIndex, soundInfo, sizeof(soundInfo));
-					soundInfo.EmitSound(_, slender);
+					EmitBossProfileSound(soundInfo, slender);
 				}
 			}
 		}
@@ -1087,7 +1087,7 @@ Action Timer_SlenderChaseBossAttack(Handle timer, any entref)
 			{
 				SF2BossProfileSoundInfo soundInfo;
 				bulletSounds.GetArray(bulletSounds.Length == 1 ? 0 : attackIndex, soundInfo, sizeof(soundInfo));
-				soundInfo.EmitSound(_, slender);
+				EmitBossProfileSound(soundInfo, slender);
 			}
 
 			float effectPos[3], clientPos[3], basePos[3], baseAng[3];
@@ -1232,7 +1232,7 @@ Action Timer_SlenderChaseBossAttack(Handle timer, any entref)
 				{
 					SF2BossProfileSoundInfo soundInfo;
 					projectileSounds.GetArray(projectileSounds.Length == 1 ? 0 : attackIndex, soundInfo, sizeof(soundInfo));
-					soundInfo.EmitSound(_, slender);
+					EmitBossProfileSound(soundInfo, slender);
 				}
 				NPCChaserProjectileAttackShoot(bossIndex, slender, target.index, profile);
 				if (GetChaserProfileShootAnimationsState(profile))

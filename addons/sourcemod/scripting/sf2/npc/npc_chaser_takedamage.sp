@@ -691,7 +691,7 @@ void NPCBossTriggerStun(int bossIndex, int victim, char profile[SF2_MAX_PROFILE_
 			cloakParticle = "drg_cow_explosioncore_charged_blue";
 		}
 		SlenderCreateParticle(bossIndex, cloakParticle, 35.0);
-		EmitSoundToAll(g_SlenderCloakOffSound[bossIndex], victim, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
+		EmitBossSoundToAll(g_SlenderCloakOffSound[bossIndex], victim, SNDCHAN_AUTO, SNDLEVEL_SCREAMING);
 		g_SlenderNextCloakTime[bossIndex] = GetGameTime() + NPCChaserGetCloakCooldown(bossIndex, difficulty);
 		Call_StartForward(g_OnBossDecloakedFwd);
 		Call_PushCell(bossIndex);
