@@ -738,7 +738,11 @@ void ClientHandleFlashlight(int client)
 		return;
 	}
 
-	bool nightVision = (g_NightvisionEnabledConVar.BoolValue || SF_SpecialRound(SPECIALROUND_NIGHTVISION));
+	bool globalNightVision = g_NightvisionEnabledConVar.BoolValue || SF_SpecialRound(SPECIALROUND_NIGHTVISION);
+
+	bool classNightVision = ClientClassUsesNightvision(client);
+
+	bool nightVision = globalNightVision || classNightVision;
 
 	if (IsClientUsingFlashlight(client) || TF2_IsPlayerInCondition(client, TFCond_Taunting))
 	{
@@ -770,6 +774,10 @@ void ClientHandleFlashlight(int client)
 			if (SF_SpecialRound(SPECIALROUND_LIGHTSOUT) || SF_IsRaidMap() || SF_IsBoxingMap())
 			{
 				// Unequip the flashlight please.
+				canUseFlashlight = false;
+			}
+			if (classNightVision && !globalNightVision && (!g_UltravisionEnabledConVar.BoolValue || SF_SpecialRound(SPECIALROUND_NOULTRAVISION)))
+			{
 				canUseFlashlight = false;
 			}
 
@@ -1046,40 +1054,15 @@ static Action Hook_UltravisionSetTransmit(int ent,int other)
 	}
 	return Plugin_Continue;
 }
-/*
-void ClientSDKFlashlightTurnOn(int client)
+
+bool ClientClassUsesNightvision(int client)
 {
-	if (!IsValidClient(client))
+	if (!IsClassConfigsValid() || !IsClientInGame(client))
 	{
-		return;
+		return false;
 	}
 
-	int effects = GetEntProp(client, Prop_Send, "m_fEffects");
-	if (effects & EF_DIMLIGHT)
-	{
-		return;
-	}
-
-	effects |= EF_DIMLIGHT;
-
-	SetEntProp(client, Prop_Send, "m_fEffects", effects);
+	int classIndex = view_as<int>(TF2_GetPlayerClass(client));
+	return classIndex > 0 && classIndex <= MAX_CLASSES &&
+		g_ClassUsesNightvision[classIndex];
 }
-
-void ClientSDKFlashlightTurnOff(int client)
-{
-	if (!IsValidClient(client))
-	{
-		return;
-	}
-
-	int effects = GetEntProp(client, Prop_Send, "m_fEffects");
-	if (!(effects & EF_DIMLIGHT))
-	{
-		return;
-	}
-
-	effects &= ~EF_DIMLIGHT;
-
-	SetEntProp(client, Prop_Send, "m_fEffects", effects);
-}
-*/

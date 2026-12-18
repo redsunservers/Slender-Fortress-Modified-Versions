@@ -1216,6 +1216,11 @@ void SpecialRoundStart()
 				{
 					continue;
 				}
+				if (ClientClassUsesNightvision(i) && !g_NightvisionEnabledConVar.BoolValue && !SF_SpecialRound(SPECIALROUND_NIGHTVISION) && IsClientUsingFlashlight(i))
+				{
+					ClientTurnOffFlashlight(i);
+					ClientStartRechargingFlashlightBattery(i);
+				}
 
 				if (!g_PlayerEliminated[i])
 				{
