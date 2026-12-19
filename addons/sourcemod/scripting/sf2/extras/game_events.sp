@@ -875,18 +875,6 @@ Action Event_PlayerSpawn(Handle event, const char[] name, bool dB)
 	return Plugin_Continue;
 }
 
-Action Timer_PrintClassPerks(Handle timer, any userid)
-{
-	int client = GetClientOfUserId(userid);
-	if (client <= 0 || !IsClientInGame(client) || g_PlayerEliminated[client] || GetClientTeam(client) != TFTeam_Red)
-	{
-		return Plugin_Stop;
-	}
-
-	PrintClassPerks(client, TF2_GetPlayerClass(client));
-	return Plugin_Stop;
-}
-
 void Event_PlayerClass(Event event, const char[] name, bool dontBroadcast)
 {
 	int client = GetClientOfUserId(event.GetInt("userid"));
