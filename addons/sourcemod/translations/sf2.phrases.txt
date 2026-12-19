@@ -189,6 +189,10 @@
 		"chi"	"队列清单"
 		"pt"	"Fila de espera"
 	}
+	"SF2 Challenges Title"
+	{
+		"en"	"Challenges"
+	}
 
 	"SF2 Reset Queue Points Option"
 	{
