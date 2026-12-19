@@ -1,0 +1,5 @@
+"vertexlitgeneric"
+{
+	"$basetexture" "models\outlast\groom_v2\id_1_head_mutated"
+	"$bumpmap" "models\outlast\groom_v2\id_1_head_mutated_norm"
+}
