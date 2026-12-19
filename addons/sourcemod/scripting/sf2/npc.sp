@@ -3218,6 +3218,17 @@ void RemoveSlender(int bossIndex)
 
 	if (bossEnt && bossEnt != INVALID_ENT_REFERENCE)
 	{
+		if (IsRoundPlaying() && !g_BossDeathPending[bossIndex])
+		{
+			float cooldown = GetProfileFloat(profile, "respawn_cooldown", 0.0);
+			float nextSpawn = GetGameTime() + cooldown;
+
+			if (cooldown > 0.0 && nextSpawn > g_SlenderNextTeleportTime[bossIndex])
+			{
+				g_SlenderNextTeleportTime[bossIndex] = nextSpawn;
+			}
+		}
+
 		Call_StartForward(g_OnBossDespawnFwd);
 		Call_PushCell(bossIndex);
 		Call_Finish();
@@ -4296,6 +4307,14 @@ static Action Timer_SlenderTeleportThink(Handle timer, any bossIndex)
 	{
 		if (GetGameTime() >= g_SlenderNextTeleportTime[bossIndex])
 		{
+			int bossEnt = NPCGetEntIndex(bossIndex);
+			float cooldown = GetProfileFloat(profile, "respawn_cooldown", 0.0);
+
+			if (cooldown > 0.0 && bossEnt && bossEnt != INVALID_ENT_REFERENCE)
+			{
+				RemoveSlender(bossIndex);
+				return Plugin_Continue;
+			}
 			float teleportTime = GetRandomFloat(NPCGetTeleportTimeMin(bossIndex, difficulty), NPCGetTeleportTimeMax(bossIndex, difficulty));
 			g_SlenderNextTeleportTime[bossIndex] = GetGameTime() + teleportTime;
 			bool ignoreFuncNavPrefer = g_NpcHasIgnoreNavPrefer[bossIndex];
