@@ -305,6 +305,11 @@ void ClientTurnOnFlashlight(int client)
 		return;
 	}
 
+	if (ChallengeIsActive(client, Challenge_NoFlashlight))
+	{
+		return;
+	}
+
 	if (IsClientUsingFlashlight(client))
 	{
 		return;
@@ -728,6 +733,11 @@ void ClientStartDrainingFlashlightBattery(int client)
 		drainRate *= g_ClassFlashlightDrainRate[classToInt];
 	}
 
+	if (ChallengeIsActive(client, Challenge_TonsOfFun))
+	{
+	    drainRate *= 0.75;
+	}
+
 	g_PlayerFlashlightBatteryTimer[client] = CreateTimer(drainRate, Timer_DrainFlashlight, GetClientUserId(client), TIMER_REPEAT|TIMER_FLAG_NO_MAPCHANGE);
 }
 
@@ -736,6 +746,12 @@ void ClientHandleFlashlight(int client)
 	if (!IsValidClient(client) || !IsPlayerAlive(client) || (TF2_IsPlayerInCondition(client, TFCond_Taunting) && !IsClientUsingFlashlight(client)))
 	{
 		return;
+	}
+
+	if (ChallengeIsActive(client, Challenge_NoFlashlight) && !IsClientUsingFlashlight(client))
+	{
+	    CPrintToChat(client, "{royalblue}%t {default}Your challenge disables the flashlight.", "SF2 Prefix");
+	    return;
 	}
 
 	bool globalNightVision = g_NightvisionEnabledConVar.BoolValue || SF_SpecialRound(SPECIALROUND_NIGHTVISION);

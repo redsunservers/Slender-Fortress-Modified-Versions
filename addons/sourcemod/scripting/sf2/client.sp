@@ -367,6 +367,14 @@ void ClientEscape(int client)
 		return;
 	}
 
+	bool rewardEligible = IsRoundPlaying() && IsClientInGame(client) && IsPlayerAlive(client) && GetClientTeam(client) == TFTeam_Red && !g_PlayerEliminated[client] && !g_PlayerProxy[client];
+
+	int rewardPages = g_PlayerPageCount[client];
+	int rewardDifficulty = g_DifficultyConVar.IntValue;
+	int rewardChallenges = g_ChallengeActive[client];
+
+	ChallengeOnEscape(client);
+
 	#if defined DEBUG
 	if (g_DebugDetailConVar.IntValue > 1)
 	{
@@ -462,6 +470,16 @@ void ClientEscape(int client)
 	Call_StartForward(g_OnClientEscapeFwd);
 	Call_PushCell(client);
 	Call_Finish();
+
+	if (rewardEligible)
+	{
+		Call_StartForward(g_OnClientEscapeRewardFwd);
+		Call_PushCell(client);
+		Call_PushCell(rewardPages);
+		Call_PushCell(rewardDifficulty);
+		Call_PushCell(rewardChallenges);
+		Call_Finish();
+	}
 
 	#if defined DEBUG
 	if (g_DebugDetailConVar.IntValue > 1)
@@ -1845,6 +1863,12 @@ void ClientResetSprint(int client)
 
 void ClientStartSprint(int client)
 {
+	if (ChallengeIsActive(client, Challenge_NoSprint))
+    {
+		CPrintToChat(client, "{royalblue}%t {default}Your challenge disables sprinting.", "SF2 Prefix");
+        return;
+    }
+
 	if (IsClientSprinting(client))
 	{
 		return;
@@ -1870,6 +1894,10 @@ void ClientStartSprint(int client)
 void ClientSprintTimer(int client, bool recharge=false)
 {
 	float rate = (SF_SpecialRound(SPECIALROUND_COFFEE)) ? 0.38 : 0.28;
+	if (!recharge && ChallengeIsActive(client, Challenge_TonsOfFun))
+	{
+		rate *= 0.75;
+	}
 	if (recharge)
 	{
 		rate = (SF_SpecialRound(SPECIALROUND_COFFEE)) ? 1.4 : 0.8;
@@ -3415,6 +3443,10 @@ static Action Timer_TryUnblink(Handle timer, any userid)
 static float ClientGetBlinkRate(int client)
 {
 	float value = g_PlayerBlinkRateConVar.FloatValue;
+	if (ChallengeIsActive(client, Challenge_TonsOfFun))
+	{
+		value *= 0.75;
+	}
 	TFClassType class = TF2_GetPlayerClass(client);
 	int classToInt = view_as<int>(class);
 	if (GetEntProp(client, Prop_Send, "m_nWaterLevel") >= 3)

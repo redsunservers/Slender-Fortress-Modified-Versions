@@ -239,6 +239,7 @@ public void OnPluginStart()
 	g_HudSync3 = CreateHudSynchronizer();
 	g_RoundTimerSync = CreateHudSynchronizer();
 	g_Cookie = RegClientCookie("sf2_newcookies", "", CookieAccess_Private);
+	ChallengeRegisterCookie();
 
 	switch (g_DifficultyConVar.IntValue)
 	{
@@ -279,6 +280,7 @@ public void OnPluginStart()
 	RegConsoleCmd("sm_sf2", Command_MainMenu);
 	RegConsoleCmd("sm_sl", Command_MainMenu);
 	RegConsoleCmd("sm_slender", Command_MainMenu);
+	RegConsoleCmd("sm_slchallenge", Command_Challenge);
 	RegConsoleCmd("sm_sltutorial", Command_Tutorial);
 	RegConsoleCmd("sm_sltuto", Command_Tutorial);
 	RegConsoleCmd("sm_sf2tutorial", Command_Tutorial);

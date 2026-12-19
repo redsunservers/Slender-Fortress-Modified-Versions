@@ -54,6 +54,8 @@ void SetupMenus()
 	AddMenuItem(g_MenuMain, "0", buffer);
 	FormatEx(buffer, sizeof(buffer), "%t (!slbosslist)", "SF2 Boss View On List Title");
 	AddMenuItem(g_MenuMain, "0", buffer);
+	FormatEx(buffer, sizeof(buffer), "%t (!slchallenge)", "SF2 Challenges Title");
+	AddMenuItem(g_MenuMain, "0", buffer);
 
 	g_MenuVoteDifficulty = CreateMenu(Menu_VoteDifficulty);
 	SetMenuTitle(g_MenuVoteDifficulty, "%t%t\n \n", "SF2 Prefix", "SF2 Difficulty Vote Menu Title");
@@ -473,6 +475,10 @@ static int Menu_Main(Handle menu, MenuAction action,int param1,int param2)
 			case 8:
 			{
 				DisplayBossList(param1);
+			}
+			case 9:
+			{
+				FakeClientCommand(param1, "sm_slchallenge");
 			}
 		}
 	}

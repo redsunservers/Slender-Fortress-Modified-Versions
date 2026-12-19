@@ -823,6 +823,8 @@ GlobalForward g_OnDifficultyChangeFwd;
 GlobalForward g_OnClientEnterGameFwd;
 GlobalForward g_OnGroupEnterGameFwd;
 GlobalForward g_OnEverythingLoadedFwd;
+GlobalForward g_OnClientChallengeEscapeFwd;
+GlobalForward g_OnClientEscapeRewardFwd;
 
 Handle g_SDKGetMaxHealth;
 Handle g_SDKEquipWearable;
@@ -869,6 +871,23 @@ stock ArrayList g_FuncNavPrefer;
 
 int g_FlashlightHaloModel = -1;
 
+enum SF2Challenge
+{
+	Challenge_NoFlashlight,
+	Challenge_NoSprint,
+	Challenge_NonStopMovement,
+	Challenge_DeathsDoor,
+	Challenge_TonsOfFun,
+	Challenge_SecretPage,
+	Challenge_Count
+};
+
+int g_ChallengeSelected[MAXTF2PLAYERS];
+int g_ChallengeActive[MAXTF2PLAYERS];
+int g_ChallengeCompleted[MAXTF2PLAYERS];
+bool g_ChallengeCookieReady[MAXTF2PLAYERS];
+bool g_ChallengeTonsApplied[MAXTF2PLAYERS];
+
 #if defined DEBUG
 #include "sf2/debug.sp"
 #endif
@@ -893,6 +912,7 @@ int g_FlashlightHaloModel = -1;
 #include "sf2/extras/commands.sp"
 #include "sf2/extras/game_events.sp"
 #include "sf2/extras/afk_mode.sp"
+#include "sf2/challenges.sp"
 
 SF2LogicRenevantEntity g_RenevantLogicEntity = view_as<SF2LogicRenevantEntity>(-1);
 
@@ -1002,6 +1022,7 @@ static void StartPlugin()
 	}
 
 	g_Enabled = true;
+	ChallengeStart();
 
 	InitializeLogging();
 
@@ -1326,7 +1347,9 @@ static void StopPlugin()
 		return;
 	}
 
+	ChallengeEndRound();
 	g_Enabled = false;
+	ChallengeStop();
 
 	g_RestartSessionEnabled = false;
 	g_RestartSessionConVar.SetBool(false);
@@ -1361,6 +1384,7 @@ static void StopPlugin()
 	// Cleanup clients.
 	for (int i = 1; i <= MaxClients; i++)
 	{
+		ChallengeResetClient(i);
 		ClientResetFlashlight(i);
 		ClientDeactivateUltravision(i);
 		ClientDisableConstantGlow(i);
@@ -3155,6 +3179,7 @@ void CollectPage(int page, int activator)
 	}
 
 	int roundTimeBeforeBonus = g_RoundTime;
+	ChallengeOnPageCollected(activator);
 	SetPageCount(g_PageCount + 1);
 	g_PlayerPageCount[activator] += 1;
 	// Play page collect sound
@@ -3531,6 +3556,7 @@ public Action OnPlayerRunCmd(int client, int &buttons, int &impulse, float vel[3
 
 public void OnClientCookiesCached(int client)
 {
+	ChallengeLoadCookie(client);
 	if (!g_Enabled)
 	{
 		return;
@@ -3627,6 +3653,15 @@ public void OnClientCookiesCached(int client)
 
 public void OnClientPutInServer(int client)
 {
+
+	ChallengeResetClient(client);
+	g_ChallengeSelected[client] = 0;
+	g_ChallengeCompleted[client] = 0;
+	g_ChallengeCookieReady[client] = false;
+	if (AreClientCookiesCached(client))
+	{
+	    ChallengeLoadCookie(client);
+	}
 	if (!g_Enabled)
 	{
 		return;
@@ -3782,6 +3817,10 @@ static void OnClientGetDesiredFOV(QueryCookie cookie, int client, ConVarQueryRes
 
 public void OnClientDisconnect(int client)
 {
+	ChallengeResetClient(client);
+	g_ChallengeSelected[client] = 0;
+	g_ChallengeCompleted[client] = 0;
+	g_ChallengeCookieReady[client] = false;
 	if (!g_Enabled)
 	{
 		return;
@@ -3936,6 +3975,11 @@ void SetRoundState(SF2RoundState roundState)
 	SF2RoundState oldRoundState = GetRoundState();
 	g_RoundState = roundState;
 
+	if (roundState == SF2RoundState_Invalid || roundState == SF2RoundState_Waiting || roundState == SF2RoundState_Outro)
+	{
+	    ChallengeEndRound();
+	}
+
 	//Tutorial_OnRoundStateChange(oldRoundState, g_RoundState);
 
 	// Cleanup from old roundstate if needed.
@@ -3982,6 +4026,7 @@ void SetRoundState(SF2RoundState roundState)
 		case SF2RoundState_Grace:
 		{
 			g_RoundGraceTimer = null;
+			ChallengeBeginRound();
 
 			for (int client = 1; client <= MaxClients; client++)
 			{

@@ -321,6 +321,14 @@ enum ParticleAttachment
 #define PROJ_FIREBALL_ATTACK (1 << 8)
 #define PROJ_ICEBALL_ATTACK (1 << 9)
 
+// Challenges.
+#define SF2_CHALLENGE_NO_FLASHLIGHT (1 << 0)
+#define SF2_CHALLENGE_NO_SPRINT     (1 << 1)
+#define SF2_CHALLENGE_NON_STOP      (1 << 2)
+#define SF2_CHALLENGE_DEATHS_DOOR   (1 << 3)
+#define SF2_CHALLENGE_TONS_OF_FUN   (1 << 4)
+#define SF2_CHALLENGE_SECRET_PAGE   (1 << 5)
+
 /**
  * Called after a boss profile is successfully loaded.
  *
@@ -557,6 +565,24 @@ forward void SF2_OnClientStopSprinting(int client);
  * @param client		Client index.
  */
 forward void SF2_OnClientEscape(int client);
+
+/**
+ * Called when the player escapes from the map with challenge(s).
+ *
+ * @param client		Client index.
+ * @param completed		Challenge completed.
+ */
+forward void SF2_OnClientChallengeEscape(int client, int completed);
+
+/**
+ * Called to reward the player for escaping.
+ *
+ * @param client				Client index.
+ * @param pages					Pages collected.
+ * @param difficulty			Difficulty.
+ * @param activeChallenges		Challenges active.
+ */
+forward void SF2_OnClientEscapeReward(int client, int pages, int difficulty, int activeChallenges);
 
 /**
  * Called when the player looks at the boss.

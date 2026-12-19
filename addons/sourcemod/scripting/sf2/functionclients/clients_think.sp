@@ -380,6 +380,12 @@ void Hook_ClientPreThink(int client)
 						walkSpeed -= walkSpeedSubtract;
 					}
 
+					if (ChallengeIsActive(client, Challenge_TonsOfFun))
+					{
+						walkSpeed *= 0.75;
+						sprintSpeed *= 0.75;
+					}
+
 					if (IsClientSprinting(client))
 					{
 						if (!g_PlayerTrapped[client])
@@ -405,7 +411,7 @@ void Hook_ClientPreThink(int client)
 							}
 							else
 							{
-								SetEntPropFloat(client, Prop_Send, "m_flMaxspeed", 520.0);
+								SetEntPropFloat(client, Prop_Send, "m_flMaxspeed", ChallengeIsActive(client, Challenge_TonsOfFun) ? 390.0 : 520.0);
 								SetEntPropFloat(client, Prop_Send, "m_flCurrentTauntMoveSpeed", sprintSpeed-170.0);
 							}
 						}
@@ -1592,7 +1598,7 @@ Action Timer_ClientAverageUpdate(Handle timer)
 						}
 					}
 				}
-				if (!SF_SpecialRound(SPECIALROUND_LIGHTSOUT) && !SF_IsRaidMap() && !SF_IsBoxingMap())
+				if (!SF_SpecialRound(SPECIALROUND_LIGHTSOUT) && !SF_IsRaidMap() && !SF_IsBoxingMap() && !ChallengeIsActive(i, Challenge_NoFlashlight))
 				{
 					bars = RoundToCeil(float(maxBars) * ClientGetFlashlightBatteryLife(i));
 					if (bars > maxBars)
@@ -1623,32 +1629,34 @@ Action Timer_ClientAverageUpdate(Handle timer)
 						}
 					}
 				}
-
-				bars = RoundToCeil(float(maxBars) * (float(ClientGetSprintPoints(i)) / 100.0));
-				if (bars > maxBars)
+				if (!ChallengeIsActive(i, Challenge_NoSprint))
 				{
-					bars = maxBars;
-				}
-
-				char buffer2[64];
-				FormatEx(buffer2, sizeof(buffer2), "\n%s  ", SF2_PLAYER_HUD_SPRINT_SYMBOL);
-				StrCat(buffer, sizeof(buffer), buffer2);
-
-				if (IsInfiniteSprintEnabled())
-				{
-					StrCat(buffer, sizeof(buffer), SF2_PLAYER_HUD_INFINITY_SYMBOL);
-				}
-				else
-				{
-					for (int i2 = 0; i2 < maxBars; i2++)
+					bars = RoundToCeil(float(maxBars) * (float(ClientGetSprintPoints(i)) / 100.0));
+					if (bars > maxBars)
 					{
-						if (i2 < bars)
+						bars = maxBars;
+					}
+	
+					char buffer2[64];
+					FormatEx(buffer2, sizeof(buffer2), "\n%s  ", SF2_PLAYER_HUD_SPRINT_SYMBOL);
+					StrCat(buffer, sizeof(buffer), buffer2);
+	
+					if (IsInfiniteSprintEnabled())
+					{
+						StrCat(buffer, sizeof(buffer), SF2_PLAYER_HUD_INFINITY_SYMBOL);
+					}
+					else
+					{
+						for (int i2 = 0; i2 < maxBars; i2++)
 						{
-							StrCat(buffer, sizeof(buffer), (!g_PlayerPreferences[i].PlayerPreference_LegacyHud ? SF2_PLAYER_HUD_BAR_SYMBOL : SF2_PLAYER_HUD_BAR_SYMBOL_OLD));
-						}
-						else
-						{
-							StrCat(buffer, sizeof(buffer), (!g_PlayerPreferences[i].PlayerPreference_LegacyHud ? SF2_PLAYER_HUD_BAR_MISSING_SYMBOL : SF2_PLAYER_HUD_BAR_MISSING_SYMBOL_OLD));
+							if (i2 < bars)
+							{
+								StrCat(buffer, sizeof(buffer), (!g_PlayerPreferences[i].PlayerPreference_LegacyHud ? SF2_PLAYER_HUD_BAR_SYMBOL : SF2_PLAYER_HUD_BAR_SYMBOL_OLD));
+							}
+							else
+							{
+								StrCat(buffer, sizeof(buffer), (!g_PlayerPreferences[i].PlayerPreference_LegacyHud ? SF2_PLAYER_HUD_BAR_MISSING_SYMBOL : SF2_PLAYER_HUD_BAR_MISSING_SYMBOL_OLD));
+							}
 						}
 					}
 				}

@@ -310,13 +310,27 @@ static int GetClassVanillaHealth(TFClassType class)
 
 void ApplyClassMaxHealth(int client)
 {
-	if (!IsClassConfigsValid())
+	bool tonsOfFun = ChallengeIsActive(client, Challenge_TonsOfFun);
+
+	if (!IsClassConfigsValid() && !tonsOfFun)
 	{
 		return;
 	}
 
 	TFClassType class = TF2_GetPlayerClass(client);
 	int target = g_ClassMaxHealth[view_as<int>(class)];
+
+	if (tonsOfFun)
+	{
+		g_ChallengeTonsApplied[client] = true;
+
+		if (target <= 0)
+		{
+			target = GetClassVanillaHealth(class);
+		}
+
+		target = RoundToFloor(float(target) * 0.75);
+	}
 
 	TF2Attrib_RemoveByDefIndex(client, 26);
 
