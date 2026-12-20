@@ -60,7 +60,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error,int err_max)
 	g_OnGroupEnterGameFwd = new GlobalForward("SF2_OnGroupEnterGame", ET_Hook, Param_Cell);
 	g_OnEverythingLoadedFwd = new GlobalForward("SF2_OnEverythingLoaded", ET_Ignore);
 	g_OnClientChallengeEscapeFwd = new GlobalForward("SF2_OnClientChallengeEscape",ET_Ignore,Param_Cell,Param_Cell);
-	g_OnClientEscapeRewardFwd = new GlobalForward("SF2_OnClientEscapeReward",ET_Ignore,Param_Cell,Param_Cell,Param_Cell,Param_Cell);
+	g_OnClientEscapeRewardFwd = new GlobalForward("SF2_OnClientEscapeReward",ET_Ignore,Param_Cell,Param_Cell,Param_Cell,Param_Cell,Param_Cell,Param_Cell);
 
 
 	CreateNative("SF2_GetConfig", Native_GetConfig);

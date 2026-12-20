@@ -581,8 +581,10 @@ forward void SF2_OnClientChallengeEscape(int client, int completed);
  * @param pages					Pages collected.
  * @param difficulty			Difficulty.
  * @param activeChallenges		Challenges active.
+ * @param health				Current health.
+ * @param maxHealth				Total max health.
  */
-forward void SF2_OnClientEscapeReward(int client, int pages, int difficulty, int activeChallenges);
+forward void SF2_OnClientEscapeReward(int client, int pages, int difficulty, int activeChallenges, int health, int maxHealth);
 
 /**
  * Called when the player looks at the boss.
