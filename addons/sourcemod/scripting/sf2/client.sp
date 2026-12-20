@@ -372,6 +372,8 @@ void ClientEscape(int client)
 	int rewardPages = g_PlayerPageCount[client];
 	int rewardDifficulty = g_DifficultyConVar.IntValue;
 	int rewardChallenges = g_ChallengeActive[client];
+	int rewardHealth = GetClientHealth(client);
+	int rewardMaxHealth = SDKCall(g_SDKGetMaxHealth, client);
 
 	ChallengeOnEscape(client);
 
@@ -478,6 +480,8 @@ void ClientEscape(int client)
 		Call_PushCell(rewardPages);
 		Call_PushCell(rewardDifficulty);
 		Call_PushCell(rewardChallenges);
+		Call_PushCell(rewardHealth);
+		Call_PushCell(rewardMaxHealth);
 		Call_Finish();
 	}
 
