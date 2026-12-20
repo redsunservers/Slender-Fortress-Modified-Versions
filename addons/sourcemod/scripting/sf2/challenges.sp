@@ -25,6 +25,16 @@ static const char g_ChallengeNames[Challenge_Count][] =
 	"Secret Page"
 };
 
+static const char g_ChallengeDescriptions[Challenge_Count][] =
+{
+	"No Flashlight: You cannot use your flashlight or nightvision.",
+	"No Sprint: You cannot sprint.",
+	"Non-Stop Movement: Standing still deals continous damage.",
+	"Death's Door: Lose 1 health every 0.1 seconds. Collecting a normal page restores 50 health.",
+	"Tons of Fun: Movement speed, sprint duration, flashlight battery, blink duration and maximum health are reduced by 25%.",
+	"Secret Page: Find your Bombinomicon, collect the secret page it reveals, and escape."
+};
+
 void ChallengeRegisterCookie()
 {
 	g_ChallengeCookie = RegClientCookie(
@@ -160,6 +170,11 @@ int ChallengeMenuHandler(Menu menu, MenuAction action, int client, int item)
 			if (index >= 0 && index < view_as<int>(Challenge_Count))
 			{
 				g_ChallengeSelected[client] ^= 1 << index;
+
+				if (g_ChallengeSelected[client] & (1 << index))
+				{
+					CPrintToChat(client, "{royalblue}%t {default}%s","SF2 Prefix", g_ChallengeDescriptions[index]);
+				}
 			}
 		}
 
