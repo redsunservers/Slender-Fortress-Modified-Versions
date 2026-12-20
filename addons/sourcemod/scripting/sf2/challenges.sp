@@ -585,15 +585,15 @@ Action Timer_ChallengeThink(Handle timer)
 			else if (now >= g_ChallengeNextDeathsDoorDamage[client])
 			{
 				g_ChallengeNextDeathsDoorDamage[client] = now + 5.0;
-				float damage = 2.0;
+				float damage = 5.0;
 
 				if (TF2_GetPlayerClass(client) == TFClass_Heavy)
 				{
-					damage = 10.0;
+					damage = 20.0;
 				}
 				else if (TF2_GetPlayerClass(client) == TFClass_Medic)
 				{
-					damage = 25.0; // 5 challenge damage + 20 to offset healing
+					damage = 22.0; // 5 challenge damage + 20 to offset healing
 				}
 
 				SDKHooks_TakeDamage(client, 0, 0, damage, DMG_GENERIC);
