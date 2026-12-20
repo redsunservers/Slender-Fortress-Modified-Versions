@@ -146,7 +146,7 @@ int ChallengeMenuHandler(Menu menu, MenuAction action, int client, int item)
 	{
 		SF2RoundState state = GetRoundState();
 
-		if (state != SF2RoundState_Waiting && state != SF2RoundState_Outro)
+		if (state != SF2RoundState_Waiting && state != SF2RoundState_Outro && state != SF2RoundState_Grace)
 		{
 			CPrintToChat(client,"{royalblue}%t {default}Challenges are locked until the round ends.","SF2 Prefix");
 		}
@@ -243,8 +243,7 @@ void ChallengeBeginRound()
 			ClientActivateUltravision(client);
 		}
 
-		if (ChallengeIsActive(client, Challenge_TonsOfFun) &&
-			IsPlayerAlive(client))
+		if (ChallengeIsActive(client, Challenge_TonsOfFun) && IsPlayerAlive(client))
 		{
 			int health = GetClientHealth(client);
 
@@ -569,8 +568,7 @@ Action Timer_ChallengeThink(Handle timer)
 
 		float damage = 0.0;
 
-		if (ChallengeIsActive(client, Challenge_NonStopMovement) &&
-			now - g_ChallengeLastMoved[client] >= 1.0)
+		if (ChallengeIsActive(client, Challenge_NonStopMovement) && now - g_ChallengeLastMoved[client] >= 1.0)
 		{
 			damage += 10.0;
 		}
