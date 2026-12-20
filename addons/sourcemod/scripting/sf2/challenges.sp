@@ -13,6 +13,7 @@ static int g_ChallengeSecretStage[MAXTF2PLAYERS];
 static float g_ChallengeLastPos[MAXTF2PLAYERS][3];
 static float g_ChallengeLastMoved[MAXTF2PLAYERS];
 static float g_ChallengeNextDamage[MAXTF2PLAYERS];
+static float g_ChallengeNextDeathsDoorDamage[MAXTF2PLAYERS];
 static bool g_ChallengePositionReady[MAXTF2PLAYERS];
 
 static const char g_ChallengeNames[Challenge_Count][] =
@@ -30,7 +31,7 @@ static const char g_ChallengeDescriptions[Challenge_Count][] =
 	"No Flashlight: You cannot use your flashlight or nightvision.",
 	"No Sprint: You cannot sprint.",
 	"Non-Stop Movement: Standing still deals continous damage.",
-	"Death's Door: Lose 1 health every 0.1 seconds. Collecting a normal page restores 50 health.",
+	"Death's Door: Lose health every few seconds. Collecting a page restores 50 health.",
 	"Tons of Fun: Movement speed, sprint duration, flashlight battery, blink duration and maximum health are reduced by 25%.",
 	"Secret Page: Find your Bombinomicon, collect the secret page it reveals, and escape."
 };
@@ -205,6 +206,7 @@ void ChallengeResetClient(int client)
 	g_ChallengeSecretStage[client] = 0;
 	g_ChallengePositionReady[client] = false;
 	g_ChallengeLastMoved[client] = 0.0;
+	g_ChallengeNextDeathsDoorDamage[client] = 0.0;
 	g_ChallengeNextDamage[client] = 0.0;
 }
 
@@ -574,6 +576,39 @@ Action Timer_ChallengeThink(Handle timer)
 
 		g_ChallengeLastPos[client] = position;
 
+		if (ChallengeIsActive(client, Challenge_DeathsDoor))
+		{
+			if (g_ChallengeNextDeathsDoorDamage[client] == 0.0)
+			{
+				g_ChallengeNextDeathsDoorDamage[client] = now + 5.0;
+			}
+			else if (now >= g_ChallengeNextDeathsDoorDamage[client])
+			{
+				g_ChallengeNextDeathsDoorDamage[client] = now + 5.0;
+				float damage = 2.0;
+
+				if (TF2_GetPlayerClass(client) == TFClass_Heavy)
+				{
+					damage = 10.0;
+				}
+				else if (TF2_GetPlayerClass(client) == TFClass_Medic)
+				{
+					damage = 25.0; // 5 challenge damage + 20 to offset healing
+				}
+
+				SDKHooks_TakeDamage(client, 0, 0, damage, DMG_GENERIC);
+
+				if (!IsPlayerAlive(client))
+				{
+					continue;
+				}
+			}
+		}
+		else
+		{
+			g_ChallengeNextDeathsDoorDamage[client] = 0.0;
+		}
+
 		if (now < g_ChallengeNextDamage[client])
 		{
 			continue;
@@ -586,11 +621,6 @@ Action Timer_ChallengeThink(Handle timer)
 		if (ChallengeIsActive(client, Challenge_NonStopMovement) && now - g_ChallengeLastMoved[client] >= 1.0)
 		{
 			damage += 10.0;
-		}
-
-		if (ChallengeIsActive(client, Challenge_DeathsDoor))
-		{
-			damage += 1.0;
 		}
 
 		if (damage > 0.0)
