@@ -372,7 +372,7 @@ bool ChallengeFindPosition(int client, float position[3])
 			area.GetCenter(position);
 			position[2] += 2.0;
 
-			if (GetVectorSquareMagnitude(position, playerPos) < SquareFloat(150.0) ||
+			if (GetVectorSquareMagnitude(position, playerPos) < SquareFloat(1000.0) ||
 				IsSpaceOccupiedIgnorePlayers(position, mins, maxs, client))
 			{
 				continue;
