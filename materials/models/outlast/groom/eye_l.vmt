@@ -1,9 +1,9 @@
 "vertexlitgeneric"
 {
-	"$basetexture" "models\outlast\groom_v2\groomeye_bloody_2"
+	"$basetexture" "models/outlast/groom/eye_l"
 	$bumpmap "models/effects/flat_normal"
 	"$selfillum" "1"
-	"$selfillummask" "models\outlast\groom_v2\illum"
+	"$selfillummask" "models/outlast/groom/illum"
 $halflambert 0
 $phong 1
 

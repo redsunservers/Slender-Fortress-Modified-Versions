@@ -1,0 +1,5 @@
+"vertexlitgeneric"
+{
+	"$basetexture" "models/outlast/groom/shirt"
+	"$bumpmap" "models/outlast/groom/shirt_norm"
+}
