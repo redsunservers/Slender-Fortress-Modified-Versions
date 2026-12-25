@@ -46,7 +46,7 @@ bool g_ClassBlockedOnThanatophobia[MAX_CLASSES + 1];
 bool g_ClassInvulnerableToTraps[MAX_CLASSES + 1];
 
 int g_ClassMaxHealth[MAX_CLASSES + 1];
-int g_HeavyScaledHealthApplied[MAXTF2PLAYERS];
+int g_HeavyHealthScale[MAXTF2PLAYERS];
 
 
 int g_ClassMeleeHitsToStun[MAX_CLASSES + 1];
@@ -365,54 +365,83 @@ void UpdateHeavyHealthScaling()
 	{
 		if (!IsActiveHeavy(client))
 		{
-			g_HeavyScaledHealthApplied[client] = 0;
+			g_HeavyHealthScale[client] = 0;
 			continue;
 		}
 
 		int target = GetHeavyHealthTarget(client);
 
-		if (g_HeavyScaledHealthApplied[client] != target)
+		if (g_HeavyHealthScale[client] != target)
+		{
+			bool wasApplied = g_HeavyHealthScale[client] > 0;
 			ApplyClassMaxHealth(client, true);
+
+			if (wasApplied)
+			{
+				CPrintToChat(client, "{royalblue}%t {default}Your Heavy max health scaled to {green}%d HP{default} with %d active Heavy player(s).", "SF2 Prefix", target, GetActiveHeavyCount());
+			}
+		}
 	}
 }
 
-void ApplyClassMaxHealth(int client)
+void ApplyClassMaxHealth(int client, bool preserveHealth = false)
 {
 	bool tonsOfFun = ChallengeIsActive(client, Challenge_TonsOfFun);
 
 	if (!IsClassConfigsValid() && !tonsOfFun)
-	{
 		return;
-	}
 
 	TFClassType class = TF2_GetPlayerClass(client);
 	int target = g_ClassMaxHealth[view_as<int>(class)];
+
+	if (class == TFClass_Heavy && IsActiveHeavy(client) && IsClassConfigsValid())
+		target = GetHeavyScaledHealth();
 
 	if (tonsOfFun)
 	{
 		g_ChallengeTonsApplied[client] = true;
 
 		if (target <= 0)
-		{
 			target = GetClassVanillaHealth(class);
-		}
 
 		target = RoundToFloor(float(target) * 0.75);
+	}
+
+	int health;
+	int oldMaxHealth;
+
+	if (preserveHealth)
+	{
+		health = GetClientHealth(client);
+		oldMaxHealth = SDKCall(g_SDKGetMaxHealth, client);
 	}
 
 	TF2Attrib_RemoveByDefIndex(client, 26);
 
 	if (target <= 0)
-	{
 		return;
-	}
 
 	int bonus = target - GetClassVanillaHealth(class);
+
 	if (bonus != 0)
-	{
 		TF2Attrib_SetByDefIndex(client, 26, float(bonus));
+
+	if (class == TFClass_Heavy && IsActiveHeavy(client))
+		g_HeavyHealthScale[client] = target;
+
+	if (preserveHealth)
+	{
+		int newMaxHealth = SDKCall(g_SDKGetMaxHealth, client);
+
+		if (newMaxHealth < oldMaxHealth && health > newMaxHealth)
+			health = newMaxHealth;
+
+		SetEntityHealth(client, health);
 	}
-	SetEntityHealth(client, target);
+	else
+	{
+		SetEntityHealth(client, target);
+	}
 }
 
 static void PrintClassStat(int client, const char[] name, float value, float baseline, bool higherIsBetter)
@@ -531,7 +560,7 @@ void PrintClassPerks(int client, TFClassType class)
 
 	if (g_ClassMaxHealth[i] > 0)
 	{
-		PrintClassStat(client, "Max health", float(g_ClassMaxHealth[i]), float(GetClassVanillaHealth(class)), true);
+		PrintClassStat(client, "Max health (Scaling)", float(g_ClassMaxHealth[i]), float(GetClassVanillaHealth(class)), true);
 	}
 	if (g_ClassMeleeHitsToStun[i] > 0)
 	{
