@@ -46,6 +46,8 @@ bool g_ClassBlockedOnThanatophobia[MAX_CLASSES + 1];
 bool g_ClassInvulnerableToTraps[MAX_CLASSES + 1];
 
 int g_ClassMaxHealth[MAX_CLASSES + 1];
+int g_HeavyScaledHealthApplied[MAXTF2PLAYERS];
+
 
 int g_ClassMeleeHitsToStun[MAX_CLASSES + 1];
 float g_ClassMeleeSpeedBoostDuration[MAX_CLASSES + 1];
@@ -306,6 +308,72 @@ static int GetClassVanillaHealth(TFClassType class)
 		case TFClass_Medic: return 150;
 	}
 	return 125;
+}
+
+bool IsActiveHeavy(int client)
+{
+	return IsClientInGame(client) && IsPlayerAlive(client) && GetClientTeam(client) == TFTeam_Red && TF2_GetPlayerClass(client) == TFClass_Heavy && !g_PlayerEliminated[client] && !g_PlayerProxy[client] && !DidClientEscape(client) && !IsClientInDeathCam(client);
+}
+
+int GetActiveHeavyCount()
+{
+	int count = 0;
+
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (IsActiveHeavy(client))
+			count++;
+	}
+
+	return count;
+}
+
+//Nuh uh uh, not so fast
+int GetHeavyScaledHealth()
+{
+	int count = GetActiveHeavyCount();
+
+	if (count <= 1)
+		return g_ClassMaxHealth[view_as<int>(TFClass_Heavy)];
+
+	if (count == 2)
+		return 400;
+
+	if (count == 3)
+		return 350;
+
+	return 300;
+}
+
+int GetHeavyHealthTarget(int client)
+{
+	int target = GetHeavyScaledHealth();
+
+	if (ChallengeIsActive(client, Challenge_TonsOfFun))
+		target = RoundToFloor(float(target) * 0.75);
+
+	return target;
+}
+
+//Update clients
+void UpdateHeavyHealthScaling()
+{
+	if (!IsClassConfigsValid())
+		return;
+
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (!IsActiveHeavy(client))
+		{
+			g_HeavyScaledHealthApplied[client] = 0;
+			continue;
+		}
+
+		int target = GetHeavyHealthTarget(client);
+
+		if (g_HeavyScaledHealthApplied[client] != target)
+			ApplyClassMaxHealth(client, true);
+	}
 }
 
 void ApplyClassMaxHealth(int client)

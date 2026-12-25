@@ -1487,6 +1487,8 @@ static Action Timer_GlobalGameFrame(Handle timer)
 		g_RoundTimeMessage = 0.0;
 	}
 
+	UpdateHeavyHealthScaling();
+
 	if (SF_IsBoxingMap() && IsRoundInEscapeObjective())
 	{
 		char boxingBossName[SF2_MAX_NAME_LENGTH], message[1024];
